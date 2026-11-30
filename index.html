@@ -43,7 +43,7 @@ html,body{background:var(--page);color:var(--page-ink);font:14px/1.55 var(--f-bo
 body{padding:16px 12px 40px;padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
 h1.main{font:700 22px/1.2 var(--f-head);text-align:center;margin-top:8px}
 .sub{text-align:center;opacity:.75;font-size:13px;margin:4px auto 14px;max-width:560px}
-button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;padding:0;margin:0;-webkit-appearance:none;appearance:none}
 input,textarea{font:inherit}
 :focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 /* page switcher */
@@ -550,7 +550,7 @@ body{padding-bottom:0}
 .cat-row .upd #syncStatus{color:var(--ink2);font-weight:600}
 .cat-row .upd #syncTime{margin-left:0}
 /* Hàng lọc thứ 2: nhẹ hơn hàng trên (chip nhỏ), canh phải cùng hàng trên */
-#P1 .pan>.fk{display:flex;justify-content:flex-end;gap:6px;padding:2px 10px 10px 8px}
+#P1 .pan>.fk{display:flex;justify-content:flex-end;align-items:center;gap:6px;padding:2px 10px 10px 8px}
 .fk button{position:relative;display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 11px;border-radius:999px;background:rgba(255,255,255,.55);color:var(--gt);font:700 12px var(--f-head);transition:background-color .15s,color .15s,box-shadow .15s,transform .1s ease-out}
 .fk button::after{content:"";position:absolute;inset:-8px -3px}
 .fk button:active{transform:scale(.97)}
@@ -596,7 +596,7 @@ body{padding-bottom:0}
 .view-tg:active{transform:scale(.95)}
 .cat-row{align-items:center!important}
 .pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px}
-.pcg{display:block;width:100%;min-width:0;background:#fff;border-radius:16px;padding:6px 6px 10px;text-align:left;transition:transform .1s ease-out}
+.pcg{position:relative;display:block;width:100%;min-width:0;background:#fff;border-radius:16px;padding:6px 6px 10px;text-align:left;transition:transform .1s ease-out}
 .pcg:active{transform:scale(.985)}
 .pcg-img{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden}
 .pcg-img img{width:100%;height:100%;object-fit:cover;display:block}
@@ -608,6 +608,21 @@ body{padding-bottom:0}
 .pcg.is-out{opacity:.62}
 /* Nhãn trạng thái (Có sẵn / Pre-order / Chỉ còn / Hết hàng): chữ tròn mềm, nhẹ hơn, pill cao hơn */
 .chip{height:22px;padding:0 9px;font:700 11px/1 var(--f-body);letter-spacing:.01em}
+/* Icon trong ô vuông/tròn: luôn canh giữa tuyệt đối (không lệch theo baseline chữ) */
+.round:not([hidden]),.cb:not([hidden]),.cbs:not([hidden]),.view-tg:not([hidden]),.trash:not([hidden]),.stepper button:not([hidden]),.nav-arrow:not([hidden]),.pl span:not([hidden]),.bank-copy-btn:not([hidden]),.cprow button:not([hidden]),.cfc.cpy .cr2 button:not([hidden]),.ofr-ic:not([hidden]),.cmk:not([hidden]),.fb:not([hidden]),.oti:not([hidden]),.modal-close:not([hidden]){display:flex!important;align-items:center;justify-content:center}
+.round>svg,.cb>svg,.cbs>svg,.view-tg>svg,.trash>svg,.stepper button>svg,.nav-arrow>svg,.pl span>svg,.bank-copy-btn>svg,.cprow button>svg,.cfc.cpy .cr2 button>svg,.ofr-ic>svg,.cmk>svg,.fb>svg,.oti>svg{display:block;flex:none;margin:0}
+/* Dấu + nhỏ góc phải dưới thẻ lưới: gợi ý bấm để xem chi tiết */
+.pcg-plus{position:absolute;right:8px;bottom:10px;width:26px;height:26px;border-radius:50%;background:#F1F5F7;color:var(--primary);display:flex;align-items:center;justify-content:center}
+.pcg-plus svg{display:block;width:15px;height:15px;stroke-width:2.2}
+.pcg .price,.pcg-meta{padding-right:30px}
+/* Pill hàng lọc dưới: chữ + số cùng cỡ với hàng lọc trên (13px), không xuống dòng */
+#P1 .pan>.fk{flex-wrap:wrap;row-gap:6px}
+.fk button{white-space:nowrap;flex:none;font-size:12px;padding:0 10px;gap:4px}
+#P1 .pan>.fk{gap:5px!important;padding-left:4px!important;padding-right:8px!important}
+.fk .fk-clear{padding:0 2px!important;font-size:11px!important}
+.fk button em{font:700 12px var(--f-head)}
+/* Màn hẹp: nút Bỏ lọc chỉ còn dấu ✕ để 2 pill không bị xuống dòng */
+@media (max-width:380px){.fk .fk-clear-t{display:none}#P1 .pan>.fk .fk-clear{width:26px;height:26px;justify-content:center;border-radius:50%;background:rgba(255,255,255,.55);text-decoration:none}}
 </style>
 </head>
 <body>
@@ -1445,13 +1460,13 @@ body{padding-bottom:0}
         const on=selectedCatalogFilter===id || (id==="newest" && selectedCatalogFilter==="all");
         return `<button type="button" data-f="${id}" aria-pressed="${on}" class="${on?"on":""}">${label}<em>${groupAlbums(filterVariants(id)).length}</em></button>`;
       }).join("")+`</div>`+
-      `<div class="fk" role="group" aria-label="Lọc theo loại sản phẩm">`+(selectedCatalogFilter!=="available"||selectedKindFilter?`<button type="button" class="fk-clear" data-clear aria-label="Bỏ lọc, về mặc định Có sẵn"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Bỏ lọc</button>`:"")+[["album","Album & Merch"],["card","Card"]].map(([id,label])=>{
+      `<div class="fk" role="group" aria-label="Lọc theo loại sản phẩm">`+(selectedCatalogFilter!=="available"||selectedKindFilter?`<button type="button" class="fk-clear" data-clear aria-label="Bỏ lọc, về mặc định Có sẵn"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span class="fk-clear-t">Bỏ lọc</span></button>`:"")+[["album","Album & Merch"],["card","Card"]].map(([id,label])=>{
         const on=selectedKindFilter===id;
         return `<button type="button" data-k="${id}" aria-pressed="${on}" class="${on?"on":""}">${label}<em>${groupAlbums(filterVariants(selectedCatalogFilter,id)).length}</em></button>`;
       }).join("")+`</div>`;
     }
-    let catalogView="list";
-    try{ if(localStorage.getItem("diah-catalog-view")==="grid") catalogView="grid"; }catch(error){}
+    let catalogView="grid";
+    try{ if(localStorage.getItem("diah-catalog-view")==="list") catalogView="list"; }catch(error){}
     function setCatalogView(view){
       catalogView=view==="grid"?"grid":"list";
       try{ localStorage.setItem("diah-catalog-view",catalogView); }catch(error){}
@@ -1474,7 +1489,7 @@ body{padding-bottom:0}
     setTimeout(syncViewToggle,0);
     function albumCardHtml(v,index){
       const product=v[0], st=albumStatus(v);
-      return `<button type="button" class="pcg press${st.out?" is-out":""}" data-i="${index}" aria-label="${escapeHTML(product.group)} ${escapeHTML(product.album)}"><div class="pcg-img t-${groupColor(product.group)}"><img alt="" loading="lazy" data-u="${escapeHTML(product.image||"")}"><span class="chip c-${st.chip[0]}">${st.chip[1]}</span></div><div class="pcg-tx"><div class="eyebrow">${escapeHTML(product.group)}</div><h3>${escapeHTML(product.album)}</h3><span class="price">${st.hasRange?"từ ":""}${money(st.minPrice)}</span><span class="pcg-meta">${v.length} phân loại</span></div></button>`;
+      return `<button type="button" class="pcg press${st.out?" is-out":""}" data-i="${index}" aria-label="${escapeHTML(product.group)} ${escapeHTML(product.album)}"><div class="pcg-img t-${groupColor(product.group)}"><img alt="" loading="lazy" data-u="${escapeHTML(product.image||"")}"><span class="chip c-${st.chip[0]}">${st.chip[1]}</span></div><div class="pcg-tx"><div class="eyebrow">${escapeHTML(product.group)}</div><h3>${escapeHTML(product.album)}</h3><span class="price">${st.hasRange?"từ ":""}${money(st.minPrice)}</span><span class="pcg-meta">${v.length} phân loại</span></div><span class="pcg-plus" aria-hidden="true">${ic("plus")}</span></button>`;
     }
     function albumRowHtml(v,index){
       const product=v[0], prices=v.map(item=>item.price);
