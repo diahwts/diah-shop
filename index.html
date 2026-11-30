@@ -466,7 +466,7 @@ body[data-view=detail] .tabbar{display:none}
 @keyframes spn{to{transform:rotate(360deg)}}
 /* trạng thái */
 .sync-dot{width:8px;height:8px;border-radius:50%;background:var(--tealf);display:inline-block;flex:none}
-.sync-dot.loading{background:var(--butter-t);animation:pulse 1s infinite}.sync-dot.error{background:var(--danger-t)}
+.sync-dot.is-loading{background:var(--butter-t);animation:pulse 1s infinite}.sync-dot.error{background:var(--danger-t)}
 @keyframes pulse{50%{opacity:.35}}
 .upd #syncStatus{margin-left:0;color:var(--teal);font-weight:700}
 .upd #syncTime{margin-left:auto}
@@ -536,6 +536,78 @@ body{padding-bottom:0}
 /* bảng sản phẩm tràn sát lề phải (rail đã sát lề trái) */
 .rp{padding-right:0!important}.rp .pan,.sq .pan{border-radius:0 16px 16px 0!important;padding-right:8px}
 
+/* ===== Trang chủ: thứ bậc (hook → số liệu → ưu đãi → danh mục) ===== */
+.hero{padding:20px 0 0}
+.hero-t{font:700 clamp(22px,6.6vw,27px)/1.22 var(--f-head);letter-spacing:-.015em;color:var(--ink);margin:0}
+.hero-t mark{background:linear-gradient(transparent 60%,var(--butter) 60%);color:inherit;padding:0 2px;border-radius:2px}
+.hero-sub{margin:10px 0 0;font:600 12.3px/1.5 var(--f-body);color:var(--ink2)}
+.hero-sub span{display:block;white-space:nowrap}
+.hero-sub .sst{margin:0 0 0 3px}
+#P1 .hero+.amore.l{margin:10px 0 28px!important;padding-left:0!important}
+#P1 .cr{margin:32px 0 12px!important}
+.cat-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.cat-row .upd.hupd{margin:0!important;padding:0 7px 0 0!important;font-size:11px;gap:6px;white-space:nowrap;min-width:0;overflow:hidden}
+.cat-row .upd #syncStatus{color:var(--ink2);font-weight:600}
+.cat-row .upd #syncTime{margin-left:0}
+/* Hàng lọc thứ 2: nhẹ hơn hàng trên (chip nhỏ), canh phải cùng hàng trên */
+#P1 .pan>.fk{display:flex;justify-content:flex-end;gap:6px;padding:2px 10px 10px 8px}
+.fk button{position:relative;display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 11px;border-radius:999px;background:rgba(255,255,255,.55);color:var(--gt);font:700 12px var(--f-head);transition:background-color .15s,color .15s,box-shadow .15s,transform .1s ease-out}
+.fk button::after{content:"";position:absolute;inset:-8px -3px}
+.fk button:active{transform:scale(.97)}
+.fk button em{font-style:normal;font:700 11.5px var(--f-body);opacity:.75}
+.fk button.on{background:#fff;color:var(--ink);box-shadow:0 0 0 1.5px rgba(30,47,56,.14),0 4px 10px rgba(30,47,56,.08)}
+.fk button.on em{opacity:1;color:var(--teal)}
+.fk .fk-clear{margin-right:auto;background:none;box-shadow:none;padding:0 4px;gap:3px;color:var(--gt);opacity:.8;text-decoration:underline;text-underline-offset:3px}
+.fk .fk-clear svg{width:13px;height:13px;stroke-width:2.4}
+.top-orn{display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--ink2);font-size:11px}
+.top-orn span{letter-spacing:.3em;margin-right:-.3em;opacity:.85;white-space:nowrap}
+#P1 #homeView .top{align-items:flex-start}
+#P1 #homeView .top{padding:0}
+#P1 #homeView .cat-l{padding-left:0!important}
+#P1 #homeView .cat-row .upd.hupd{padding-right:0!important}
+/* Dòng "đã cập nhật" ở trang Đơn hàng: giống hệt dòng ở trang chủ (canh phải, chữ nhỏ, xám) */
+.upd.upd-mini{justify-content:flex-end;gap:6px;margin:0 0 12px;padding:0;font-size:11px;white-space:nowrap}
+.upd.upd-mini span{margin-left:0;color:var(--ink2);font-weight:600}
+/* Nút: màu đặc + gờ đáy rõ (không gradient, không bóng mờ toả sáng) */
+.cta,.modal-card .primary-btn,.modal-card .canva-button,.oca .short button,.od .pay,.lk button{background:#455A64;color:#fff;box-shadow:0 3px 0 #2E3D44;transition:transform .1s ease-out,box-shadow .1s ease-out,background-color .15s}
+.cta:active,.modal-card .primary-btn:active,.modal-card .canva-button:active,.oca .short button:active,.od .pay:active,.lk button:active{transform:translateY(2px);box-shadow:0 1px 0 #2E3D44}
+@media (hover:hover){.cta:hover:not(:disabled),.modal-card .primary-btn:hover,.oca .short button:hover{background:#3D5059}}
+.cta:disabled,.cta[aria-disabled=true]{background:#B9CFDA;box-shadow:none;transform:none}
+/* Trạng thái đang chọn: viền rõ, bỏ bóng mờ */
+.ghost.sel,.vchip.sel,.shp.sel,.vr.sel,.vr2.sel,.fp button.on,.td.now,.fk button.on{box-shadow:0 0 0 1.5px rgba(30,47,56,.22)!important}
+.stab button.on{box-shadow:0 0 0 1px rgba(30,47,56,.14)}
+/* Ưu đãi trang chủ: dải vàng combo + dải tím Pre-order */
+#offers{display:grid;gap:10px}
+.ofr{display:flex;align-items:center;gap:12px;background:var(--butter);color:var(--butter-t);border-radius:16px;padding:10px 14px}
+.ofr-ic{width:32px;height:32px;border-radius:10px;background:rgba(255,255,255,.7);display:grid;place-items:center;flex:none}
+.ofr-ic svg{display:block;width:18px;height:18px}
+.ofr p{margin:0;min-width:0}.ofr p b{display:block;font:800 14.5px/1.3 var(--f-body)}.ofr p span{display:block;font:600 12px/1.4 var(--f-body);opacity:.85}
+.ofr--pre{align-items:flex-start;background:var(--lilac);color:var(--lilac-t)}
+.ofr-body{min-width:0;flex:1}.ofr-body>b{display:block;font:800 14.5px/1.3 var(--f-body);margin-top:6px}
+.pre-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pre-chip{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:44px;padding:6px 12px;border-radius:12px;background:#fff;color:var(--ink);text-align:left;transition:transform .1s ease-out}
+.pre-chip:active{transform:scale(.97)}
+.pre-chip b{font:800 13px/1.25 var(--f-body);white-space:nowrap}.pre-chip span{font:600 11px/1.3 var(--f-body);color:var(--ink2);white-space:nowrap}
+/* Kiểu xem dạng lưới */
+.cat-h{display:flex;align-items:center;gap:10px}
+.view-tg{position:relative;width:32px;height:32px;border-radius:10px;background:#F1F5F7;color:var(--ink);display:grid;place-items:center;flex:none}
+.view-tg::after{content:"";position:absolute;inset:-6px}
+.view-tg svg{width:18px;height:18px}
+.view-tg:active{transform:scale(.95)}
+.cat-row{align-items:center!important}
+.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px}
+.pcg{display:block;width:100%;min-width:0;background:#fff;border-radius:16px;padding:6px 6px 10px;text-align:left;transition:transform .1s ease-out}
+.pcg:active{transform:scale(.985)}
+.pcg-img{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden}
+.pcg-img img{width:100%;height:100%;object-fit:cover;display:block}
+.pcg-img .chip{position:absolute;left:6px;top:6px;height:20px;padding:0 8px;font-size:10.5px}
+.pcg-tx{padding:8px 4px 0;min-width:0}
+.pcg h3{font:800 13.5px/1.3 var(--f-body);color:var(--ink);margin:2px 0 4px;min-height:35px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pcg .price{display:block;font-size:13.5px}
+.pcg-meta{display:block;margin-top:2px;font:600 11.5px/1.35 var(--f-body);color:var(--ink2)}
+.pcg.is-out{opacity:.62}
+/* Nhãn trạng thái (Có sẵn / Pre-order / Chỉ còn / Hết hàng): chữ tròn mềm, nhẹ hơn, pill cao hơn */
+.chip{height:22px;padding:0 9px;font:700 11px/1 var(--f-body);letter-spacing:.01em}
 </style>
 </head>
 <body>
@@ -544,17 +616,18 @@ body{padding-bottom:0}
 <!-- ============ HOME ============ -->
 <section id="homeView" class="view active" aria-label="Sản phẩm">
  <div class="in sq">
-  <div class="top"><img class="logo hl" src="logoDiah.jpg" alt="Diah.wts Shop"><div class="tr">
+  <div class="top"><div class="top-orn"><img class="logo hl" src="logoDiah.jpg" alt="Diah.wts Shop"><span aria-hidden="true">˚.⋆ ⋆.˚</span></div><div class="tr">
    <button type="button" class="cbs tl2 press" id="refreshBtn" onclick="refreshProducts()" aria-label="Làm mới dữ liệu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-4.5L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0 0 14 4.5L20 15"/><path d="M20 20v-5h-5"/></svg></button>
    <button type="button" class="cbs press" onclick="showView('cart')" aria-label="Giỏ hàng"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span data-b></span></button>
   </div></div>
-  <h1 class="h1b hh">Album K-pop chính hãng</h1>
-  <p class="sb hs"><span>Có sẵn, giao trong ngày · Shopee đã bán 5.000+ sản phẩm,</span><span>1.500+ lượt đánh giá 5.0<svg class="sst" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z"/></svg></span></p>
+  <section class="hero" aria-label="Giới thiệu shop">
+   <h1 class="hero-t">Album K-pop chính hãng,<br><mark>giao trong ngày</mark></h1>
+   <p class="hero-sub"><span>Có sẵn, giao trong ngày · Shopee đã bán 5.000+ sản phẩm,</span><span>1.500+ lượt đánh giá 5.0<svg class="sst" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z"/></svg></span></p>
+  </section>
   <button type="button" class="amore l" id="aboutToggle" aria-expanded="false" onclick="toggleAbout()"><span id="aboutToggleText">Xem thêm giới thiệu shop</span><i aria-hidden="true">›</i></button>
   <section class="ab2" id="aboutMore" hidden><div class="cv2"><img src="home-banner-3.png" alt="Thông tin shop trên Shopee: sản phẩm, người theo dõi, đánh giá" loading="lazy"><img src="home-banner-1.png" alt="Sản phẩm nổi bật" loading="lazy"><img src="home-banner-2.png" alt="Sản phẩm nổi bật" loading="lazy"></div></section>
   <div id="offers"></div>
-  <div class="upd hupd" aria-live="polite"><i id="syncDot" class="sync-dot"></i><span id="syncStatus"></span><span id="syncTime"></span></div>
-  <div class="cr" id="categorySection"><h2 class="cat-l">Danh mục</h2></div>
+  <div class="cr" id="categorySection"><div class="cat-row"><div class="cat-h"><h2 class="cat-l">Danh mục</h2><button type="button" id="viewToggle" class="view-tg" onclick="setCatalogView(catalogView==='grid'?'list':'grid')"></button></div><div class="upd hupd" aria-live="polite"><i id="syncDot" class="sync-dot"></i><span id="syncStatus"></span><span id="syncTime"></span></div></div></div>
   <div class="rp" id="catalogPanel" data-c="sky"><div class="rl"><div id="categoryRail" role="group" aria-label="Danh mục"></div></div><div class="pan" id="productGrid" aria-live="polite"></div></div>
  </div>
  <footer class="foot">
@@ -633,7 +706,7 @@ body{padding-bottom:0}
    <label for="orderLookupPhone">Số điện thoại</label><input id="orderLookupPhone" type="text" inputmode="text" autocomplete="tel" placeholder="Ví dụ: 09xxxxxxxx">
    <button class="cta press" type="submit">Tra cứu đơn hàng</button>
   </form>
-  <div id="orderUpdatedBanner" class="upd" hidden><i id="orderUpdatedDot" class="sync-dot"></i><span style="margin-left:0;color:var(--teal);font-weight:700">Đơn hàng đã cập nhật</span><span id="orderUpdatedTime"></span></div>
+  <div id="orderUpdatedBanner" class="upd upd-mini" hidden><i id="orderUpdatedDot" class="sync-dot"></i><span>Đơn hàng đã cập nhật</span><span id="orderUpdatedTime"></span></div>
   <div id="orderTabs" class="stab stu" hidden><button type="button" class="on" data-ot="doing">Đang xử lý <em id="orderCountDoing">0</em></button><button type="button" data-ot="done">Đã giao <em id="orderCountDone">0</em></button></div>
   <div id="orderLookupState" class="dsh0" aria-live="polite">Nhập số điện thoại để bắt đầu tra cứu.</div>
   <div id="orderResults" hidden></div>
@@ -743,7 +816,7 @@ body{padding-bottom:0}
     // dò URL Web App một cách mù quáng — không phải bí mật tuyệt đối (ai xem mã nguồn trang này
     // đều thấy được), nhưng chặn được phần lớn truy cập tự động từ bên ngoài trang web.
     const APP_SECRET = "diah-wts-2025-k9x2";
-    let products = [], cart = [], promotions = [], selectedCategory = "all", selectedCatalogFilter = "newest", selectedProduct = null, selectedVariant = null, checkoutKind = "ready";
+    let products = [], cart = [], promotions = [], selectedCategory = "all", selectedCatalogFilter = "available", selectedKindFilter = "", selectedProduct = null, selectedVariant = null, checkoutKind = "ready";
     // Theo dõi trạng thái tải sản phẩm hiện tại ("loading"/"ready"/"error") để renderProducts()
     // biết phân biệt "đang tải lần đầu" (chưa có kết quả gì) với "đã thử tải nhưng thất bại thật
     // sự" — trước đây cả 2 trường hợp đều hiện chung 1 câu "Không thể tải sản phẩm", khiến khách
@@ -1107,7 +1180,7 @@ body{padding-bottom:0}
     function setSyncState(state){
       currentSyncState=state;
       const dot=document.getElementById("syncDot"), status=document.getElementById("syncStatus"), time=document.getElementById("syncTime");
-      dot.className="sync-dot" + (state==="loading" ? " loading" : state==="error" ? " error" : "");
+      dot.className="sync-dot" + (state==="loading" ? " is-loading" : state==="error" ? " error" : "");
       if(state==="loading"){status.textContent="Đang tải sản phẩm…";time.textContent="";}
       else if(state==="error"){
         // Khi vẫn còn lượt tự động thử lại (autoRetryTimer đang chờ chạy), báo cho khách biết
@@ -1201,12 +1274,11 @@ body{padding-bottom:0}
     }
     function renderPromotions(){
       const host=document.getElementById("offers");
-      // Cố định: 1 banner combo "mua 3" + 1 banner Pre-order liệt kê các album đang pre-order (còn hàng)
-      let html=`<div class="cl"><div class="ic">${ic("gift")}</div><div><b>Mua 3 giảm 10.000₫</b><small>3 sản phẩm có sẵn bất kỳ, trừ thẳng vào đơn.</small></div></div>`;
+      // Dải vàng combo "mua 3" + dải tím Pre-order (thẻ mỗi album đang mở, cuộn ngang)
+      let html=`<div class="ofr"><span class="ofr-ic">${ic("gift")}</span><p><b>Mua 3 giảm 10.000₫</b><span>3 sản phẩm có sẵn bất kỳ, trừ thẳng vào đơn.</span></p></div>`;
       const pre=groupAlbums(products.filter(p=>p.preorder && p.stock>0));
       if(pre.length){
-        const list=preorderExpanded?pre:pre.slice(0,3);
-        html+=`<div class="cl l"><div class="ic">${ic("clock")}</div><div><b>Pre-order</b><small>${list.map(v=>`<button type="button" class="plk" data-g="${escapeHTML(v[0].group)}" data-a="${escapeHTML(v[0].album)}">${escapeHTML(v[0].group)} · ${escapeHTML(v[0].album)}</button>`).join("")}${pre.length>3?`<button type="button" class="plk more" data-more="pre">${preorderExpanded?"Thu gọn":`Xem thêm ${pre.length-3} sản phẩm`}</button>`:""}</small></div></div>`;
+        html+=`<div class="ofr ofr--pre"><span class="ofr-ic">${ic("clock")}</span><div class="ofr-body"><b>Đang mở Pre-order</b><div class="pre-chips">${pre.map(v=>`<button type="button" class="pre-chip" data-g="${escapeHTML(v[0].group)}" data-a="${escapeHTML(v[0].album)}"><b>${escapeHTML(v[0].album)}</b><span>${escapeHTML(v[0].group)}</span></button>`).join("")}</div></div></div>`;
       }
       host.innerHTML=html;
     }
@@ -1350,15 +1422,18 @@ body{padding-bottom:0}
     document.getElementById("categoryRail").addEventListener("click",event=>{
       const btn=event.target.closest("button[data-i]");if(!btn)return;
       const c=categories()[Number(btn.dataset.i)];if(!c)return;
-      selectedCategory=c.id;selectedCatalogFilter="newest";renderCategories();renderProducts();
+      selectedCategory=c.id;selectedCatalogFilter="available";selectedKindFilter="";renderCategories();renderProducts();
     });
     function setCatalogFilter(id){
       if(selectedCatalogFilter===id)return;
       selectedCatalogFilter=id;renderProducts();
     }
     function animateGrid(){}
-    function filterVariants(filter){
-      return products.filter(p=>categoryMatches(p,selectedCategory) && (
+    /** Card = mọi sản phẩm có chữ "Card" trong tên (vd "Card Balm", "Card WE JP POB"); còn lại là Album & Merch. */
+    function isCardProduct(p){return /\bcard\b/i.test(String(p.album||"")) || normalizeText(p.group)==="card"}
+    function kindMatches(p,kind){return !kind || (kind==="card" ? isCardProduct(p) : !isCardProduct(p))}
+    function filterVariants(filter,kind=selectedKindFilter){
+      return products.filter(p=>categoryMatches(p,selectedCategory) && kindMatches(p,kind) && (
         filter==="all" || filter==="newest" ||
         (filter==="available" && !p.preorder && p.stock>0) ||
         (filter==="preorder" && p.preorder)
@@ -1369,7 +1444,37 @@ body{padding-bottom:0}
       return `<div id="catalogFilters" class="f1" role="group" aria-label="Lọc sản phẩm theo loại">`+defs.map(([id,label])=>{
         const on=selectedCatalogFilter===id || (id==="newest" && selectedCatalogFilter==="all");
         return `<button type="button" data-f="${id}" aria-pressed="${on}" class="${on?"on":""}">${label}<em>${groupAlbums(filterVariants(id)).length}</em></button>`;
+      }).join("")+`</div>`+
+      `<div class="fk" role="group" aria-label="Lọc theo loại sản phẩm">`+(selectedCatalogFilter!=="available"||selectedKindFilter?`<button type="button" class="fk-clear" data-clear aria-label="Bỏ lọc, về mặc định Có sẵn"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Bỏ lọc</button>`:"")+[["album","Album & Merch"],["card","Card"]].map(([id,label])=>{
+        const on=selectedKindFilter===id;
+        return `<button type="button" data-k="${id}" aria-pressed="${on}" class="${on?"on":""}">${label}<em>${groupAlbums(filterVariants(selectedCatalogFilter,id)).length}</em></button>`;
       }).join("")+`</div>`;
+    }
+    let catalogView="list";
+    try{ if(localStorage.getItem("diah-catalog-view")==="grid") catalogView="grid"; }catch(error){}
+    function setCatalogView(view){
+      catalogView=view==="grid"?"grid":"list";
+      try{ localStorage.setItem("diah-catalog-view",catalogView); }catch(error){}
+      syncViewToggle();renderProducts();
+    }
+    /** Nút cạnh "Danh mục" hiện icon của kiểu xem sẽ chuyển sang. */
+    function syncViewToggle(){
+      const btn=document.getElementById("viewToggle");if(!btn)return;
+      const next=catalogView==="grid"?"list":"grid", label=next==="grid"?"Xem dạng lưới":"Xem dạng danh sách";
+      btn.innerHTML=VIEW_ICONS[next];btn.setAttribute("aria-label",label);btn.title=label;
+    }
+    const VIEW_ICONS={grid:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>',list:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="5" height="5" rx="1.5"/><path d="M12 7.5h8"/><rect x="4" y="14" width="5" height="5" rx="1.5"/><path d="M12 16.5h8"/></svg>'};
+    function albumStatus(v){
+      const prices=v.map(item=>item.price);
+      const totalStock=v.reduce((sum,item)=>sum+Math.max(0,item.stock),0);
+      const isPre=v.some(item=>item.preorder), out=totalStock<=0, low=!out && totalStock<=5;
+      return {minPrice:Math.min(...prices),hasRange:new Set(prices).size>1,out,chip:out?["danger","Hết hàng"]:isPre?["lilac","Pre-order"]:low?["butter",`Chỉ còn ${totalStock}`]:["mint","Có sẵn"]};
+    }
+    /** Ô dạng lưới: ảnh vuông to, nhãn trạng thái trên ảnh, nhóm · tên album · giá bên dưới. */
+    setTimeout(syncViewToggle,0);
+    function albumCardHtml(v,index){
+      const product=v[0], st=albumStatus(v);
+      return `<button type="button" class="pcg press${st.out?" is-out":""}" data-i="${index}" aria-label="${escapeHTML(product.group)} ${escapeHTML(product.album)}"><div class="pcg-img t-${groupColor(product.group)}"><img alt="" loading="lazy" data-u="${escapeHTML(product.image||"")}"><span class="chip c-${st.chip[0]}">${st.chip[1]}</span></div><div class="pcg-tx"><div class="eyebrow">${escapeHTML(product.group)}</div><h3>${escapeHTML(product.album)}</h3><span class="price">${st.hasRange?"từ ":""}${money(st.minPrice)}</span><span class="pcg-meta">${v.length} phân loại</span></div></button>`;
     }
     function albumRowHtml(v,index){
       const product=v[0], prices=v.map(item=>item.price);
@@ -1409,13 +1514,18 @@ body{padding-bottom:0}
         ? [...list.filter(v=>v.some(i=>i.stock>0)).sort((a,b)=>newestRank(b)-newestRank(a)),...soldOutProducts.slice().sort((a,b)=>newestRank(b)-newestRank(a))]
         : [...availableProducts,...preorderProducts,...soldOutProducts];
       renderedAlbums=ordered;
-      grid.innerHTML=filters+ordered.map(albumRowHtml).join("");
+      grid.innerHTML=filters+(catalogView==="grid" ? `<div class="pgrid">${ordered.map(albumCardHtml).join("")}</div>` : ordered.map(albumRowHtml).join(""));
       fillImages(grid);
     }
     document.getElementById("productGrid").addEventListener("click",event=>{
       const filter=event.target.closest("button[data-f]");
       if(filter){const id=filter.dataset.f;setCatalogFilter(selectedCatalogFilter===id && id!=="newest"?"newest":id);return}
-      const row=event.target.closest(".rw[data-i]");if(!row)return;
+      if(event.target.closest("button[data-clear]")){selectedCatalogFilter="available";selectedKindFilter="";renderProducts();return}
+      const kind=event.target.closest("button[data-k]");
+      if(kind){selectedKindFilter=selectedKindFilter===kind.dataset.k?"":kind.dataset.k;renderProducts();return}
+      const viewBtn=event.target.closest("button[data-view]");
+      if(viewBtn){setCatalogView(viewBtn.dataset.view);return}
+      const row=event.target.closest(".rw[data-i],.pcg[data-i]");if(!row)return;
       const v=renderedAlbums[Number(row.dataset.i)];if(!v)return;
             openProduct(v.find(p=>p.stock>0)||v[0]);
     });
@@ -1890,8 +2000,8 @@ body{padding-bottom:0}
         ensureStockPrefetch();
       }
       if(view==="home" && location.search.includes("sp=")) history.replaceState(null,"",location.pathname);
-      if(view==="home" && selectedCatalogFilter!=="newest"){
-        selectedCatalogFilter="newest";
+      if(view==="home" && (selectedCatalogFilter!=="available" || selectedKindFilter)){
+        selectedCatalogFilter="available";selectedKindFilter="";
         renderCategories();
         renderProducts();
       }

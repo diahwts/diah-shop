@@ -6,7 +6,7 @@
   <meta name="description" content="Thông tin vận chuyển, đóng gói và khiếu nại đơn hàng Diah.wts.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&amp;family=Quicksand:wght@500;600;700&amp;display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.577.0/dist/umd/lucide.min.js" type="text/javascript"></script>
   <style>
     :root{--ink:#102b46;--white:#fff;--mist:#f7fbfb;--line:#e5eaec;--muted:#777}
@@ -37,10 +37,28 @@
     @media(prefers-reduced-motion:reduce){
       *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
     }
+  
+    /* Khớp với trang chính (bubbly) */
+    body{font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif}
+    h1,h2,h3,.doc-title,summary{font-family:"Quicksand","Nunito",system-ui,sans-serif}
+    .page-head{padding:14px 23px}
+    .page-head h1{font:700 17px/1.25 "Quicksand","Nunito",system-ui,sans-serif}
+    .back-btn{flex:0 0 34px;width:34px;height:34px;border-radius:12px;background:#F1F5F7;color:#1E2F38;transition:transform .1s ease-out,background-color .15s}
+    .back-btn:hover{color:#1E2F38;background:#E6EDF1}
+    .back-btn:active{transform:scale(.97)}
+    /* Màu theo bubbly + khoảng cách giữa các đoạn / gạch đầu dòng */
+    :root{--ink:#1E2F38;--muted:#5F7480;--mist:#E7ECEE;--line:#E3EAEE}
+    .doc-card,.doc-highlight,.contact-footer,.flow-steps li{background:#F1F5F7}
+    .answer{color:#3F525D}
+    a{color:#546E7A}
+    p{margin:0 0 10px}p:last-child{margin-bottom:0}
+    ul{margin:8px 0 10px}ul:last-child{margin-bottom:0}
+    ul>li{margin:0 0 8px}ul>li:last-child{margin-bottom:0}
+    .doc-list{gap:10px}
   </style>
 </head>
 <body><div class="app-shell">
-  <header class="page-head"><a class="back-btn" href="index.html" aria-label="Về trang chủ"><i data-lucide="arrow-left" width="20"></i></a><h1>Giao hàng &amp; Đổi trả</h1></header>
+  <header class="page-head"><a class="back-btn" href="index.html" aria-label="Quay lại"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></a><h1>Giao hàng &amp; Đổi trả</h1></header>
   <div class="section-pad">
     <div class="doc-section"><div class="doc-title"><span class="ico">📦</span><span>1. Giao hàng có sẵn</span></div><div class="doc-highlight"><ul><li><strong>SPX:</strong> thời gian dự kiến 1–4 ngày; cước khoảng 14.000–19.000đ cho đơn 1kg, cộng 5.000đ/kg tiếp theo. Đơn trên 3.000.000đ có thể phát sinh phụ thu hàng giá trị cao 25.000đ theo thông tin SPX.</li><li><strong>Be/Grab:</strong> giao hoả tốc nội thành Hà Nội; giá tham khảo khoảng 25.000đ trong bán kính 5km. Cước thực tế theo ứng dụng và quãng đường.</li><li><strong>Giao dịch trực tiếp:</strong> khu vực Keangnam/Landmark 72, Hà Nội, thường từ 14:00–16:00 các ngày trong tuần. Cần hẹn trước với shop.</li></ul></div></div>
     <div class="doc-section"><div class="doc-title"><span class="ico">🌏</span><span>2. Giao hàng Order và Pre-order</span></div><div class="doc-card"><table><thead><tr><th>Tuyến</th><th>Phí tham khảo</th><th>Thời gian vận chuyển quốc tế</th></tr></thead><tbody><tr><td>Hàn Quốc → Việt Nam</td><td>185.000đ/kg</td><td>~2 ngày</td></tr><tr><td>Nhật Bản → Việt Nam</td><td>185.000đ/kg</td><td>~1–2 tuần</td></tr><tr><td>Trung Quốc → Việt Nam</td><td>38.000đ/kg</td><td>~1–2 tuần</td></tr></tbody></table><p>Phí cân sẽ báo riêng từng đơn khi hàng về. Hàng pre-order phụ thuộc lịch phát hành và giao hàng của nhà phân phối.</p></div></div>
@@ -48,15 +66,15 @@
     <div class="doc-section"><div class="doc-title"><span class="ico">🔄</span><span>4. Đổi trả và hoàn tiền</span></div>
       <div class="doc-card">
         <h3>Tình trạng sản phẩm và đổi trả</h3>
-        <ul><li><strong>DF mặc định:</strong> Card POB/LD/event có thể có hằn, cấn, cong nhẹ có thể ép thẳng, chấm, vênh góc hoặc các loại DF sản xuất khác mà không phải gãy/gập. Những tình trạng này không áp dụng đổi trả/hoàn tiền. Vỏ hộp/album cũng có thể móp nhẹ do vận chuyển.</li><li><strong>Defect bên trong sản phẩm nguyên seal:</strong> Với defect card hoặc item bên trong album nguyên seal, shop không thể hỗ trợ đổi trả hay hoàn tiền vì đây là defect sản xuất. Mong bạn thông cảm.</li><li><strong>Card web gửi bị gãy/gập/thiếu hàng sẵn khi đến shop:</strong> Shop báo tình trạng và hoàn toàn bộ tiền card đó. Những tình trạng ở mục DF mặc định sẽ không báo. Nếu web gửi thiếu member, shop hoàn tiền member thiếu theo giá set chia đều.</li><li><strong>Card bị gãy/gập khi giao từ shop tới cậu:</strong> Shop chịu trách nhiệm xử lý; cậu có thể trao đổi phương án hoàn tiền theo mức độ hư hỏng hoặc gửi trả hàng. Không áp dụng cho DF nhẹ đã có sẵn/được ghi chú.</li></ul>
+        <ul><li><strong>DF mặc định:</strong> Card POB/LD/event có thể có hằn, cấn, cong nhẹ có thể ép thẳng, chấm, vênh góc hoặc tất cả các loại DF sản xuất khác mà không phải gãy/gập. Những tình trạng này không áp dụng đổi trả/hoàn tiền. Vỏ hộp/album cũng có thể móp nhẹ do vận chuyển.</li><li><strong>Defect bên trong sản phẩm nguyên seal:</strong> Với defect card hoặc item bên trong album nguyên seal, shop không thể hỗ trợ đổi trả hay hoàn tiền vì đây là defect sản xuất. Mong cậu thông cảm.</li><li><strong>Card web gửi bị gãy/gập/thiếu hàng sẵn khi đến shop:</strong> Shop báo tình trạng và hoàn toàn bộ tiền card đó. Những tình trạng ở mục DF mặc định sẽ không báo. Nếu web gửi thiếu member, shop hoàn tiền member thiếu theo giá set chia đều.</li><li><strong>Card bị gãy/gập khi giao từ shop tới cậu:</strong> Shop chịu trách nhiệm xử lý; cậu có thể trao đổi phương án hoàn tiền theo mức độ hư hỏng hoặc gửi trả hàng. Không áp dụng cho DF nhẹ đã có sẵn/được ghi chú.</li></ul>
       </div>
       <div class="doc-card" style="margin-top:10px">
-        <h3>Gửi khiếu nại</h3>
-        <p>Nếu nhận sai, thiếu hoặc hàng bị hư hỏng bất thường, vui lòng liên hệ shop trong vòng <strong>3 ngày kể từ khi nhận hàng</strong>, kèm mã đơn và video mở hàng không chỉnh sửa để shop kiểm tra.</p>
+        <h3>Thời gian khiếu nại</h3>
+        <ul><li>Nếu nhận sai, thiếu hoặc hàng bị hư hỏng bất thường, vui lòng liên hệ shop trong vòng <strong>3 ngày kể từ khi nhận hàng</strong>, kèm mã đơn và video mở hàng không chỉnh sửa, shop sẽ giải quyết.</li></ul>
         <h3>Hoàn hàng</h3>
-        <p>Nếu đơn bị hoàn do điền sai địa chỉ, số điện thoại hoặc không nghe máy, người nhận thanh toán phí hoàn theo cước thực tế.</p>
+        <ul><li>Nếu đơn bị hoàn do điền sai địa chỉ, số điện thoại hoặc không nghe máy, người nhận thanh toán phí hoàn theo cước thực tế.</li></ul>
         <h3>Thất lạc</h3>
-        <p>Shop phối hợp kiểm tra và hỗ trợ chuẩn bị hồ sơ khiếu nại. Đơn vị vận chuyển quyết định việc bồi thường và mức bồi thường theo chính sách của họ; số tiền được duyệt có thể thấp hơn giá trị đơn. Hồ sơ cần bằng chứng giao dịch: chứng từ chuyển khoản chính chủ, khớp thông tin người gửi/nhận, nội dung, số lượng và giá trị hàng. Vui lòng ghi nội dung chuyển khoản có tên đã dùng khi giao dịch với shop và điền form chính xác để được đảm bảo quyền lợi.</p>
+        <ul><li>Shop phối hợp kiểm tra và hỗ trợ chuẩn bị hồ sơ khiếu nại. Đơn vị vận chuyển quyết định việc bồi thường và mức bồi thường theo chính sách của họ; số tiền được duyệt có thể thấp hơn giá trị đơn. Hồ sơ để khiếu nại đơn vị vận chuyển gồm các bằng chứng giao dịch: chứng từ chuyển khoản chính chủ, khớp thông tin người gửi/nhận, nội dung, số lượng và giá trị hàng. Vui lòng ghi nội dung chuyển khoản có tên đã dùng khi giao dịch với shop, điền form chính xác số lượng và giá trị đơn để được đảm bảo quyền lợi.</li></ul>
       </div>
     </div>
     <div class="contact-footer"><div class="doc-title"><span class="ico">📩</span><span>Hỗ trợ</span></div><p>Gửi mã đơn và nội dung cần hỗ trợ qua Facebook Page <a href="https://www.facebook.com/profile.php?id=61567885648435" target="_blank" rel="noopener noreferrer">Diah.wts</a>.</p><p>Khi đặt hàng tại Diah.wts, khách hàng xác nhận đã đọc và đồng ý với các điều khoản trên; điều này không làm mất các quyền bắt buộc theo quy định pháp luật. Xem thêm <a href="bao-mat.html">Chính sách Bảo mật</a>.</p></div>

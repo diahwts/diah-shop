@@ -6,7 +6,7 @@
   <meta name="description" content="Hướng dẫn đặt hàng và câu hỏi thường gặp tại Diah.wts.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&amp;family=Quicksand:wght@500;600;700&amp;display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.577.0/dist/umd/lucide.min.js" type="text/javascript"></script>
   <style>
     :root{--ink:#102b46;--white:#fff;--mist:#f7fbfb;--line:#e5eaec;--muted:#777}
@@ -49,10 +49,28 @@
     @media(prefers-reduced-motion:reduce){
       *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
     }
+  
+    /* Khớp với trang chính (bubbly) */
+    body{font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif}
+    h1,h2,h3,.doc-title,summary{font-family:"Quicksand","Nunito",system-ui,sans-serif}
+    .page-head{padding:14px 23px}
+    .page-head h1{font:700 17px/1.25 "Quicksand","Nunito",system-ui,sans-serif}
+    .back-btn{flex:0 0 34px;width:34px;height:34px;border-radius:12px;background:#F1F5F7;color:#1E2F38;transition:transform .1s ease-out,background-color .15s}
+    .back-btn:hover{color:#1E2F38;background:#E6EDF1}
+    .back-btn:active{transform:scale(.97)}
+    /* Màu theo bubbly + khoảng cách giữa các đoạn / gạch đầu dòng */
+    :root{--ink:#1E2F38;--muted:#5F7480;--mist:#E7ECEE;--line:#E3EAEE}
+    .doc-card,.doc-highlight,.contact-footer,.flow-steps li{background:#F1F5F7}
+    .answer{color:#3F525D}
+    a{color:#546E7A}
+    p{margin:0 0 10px}p:last-child{margin-bottom:0}
+    ul{margin:8px 0 10px}ul:last-child{margin-bottom:0}
+    ul>li{margin:0 0 8px}ul>li:last-child{margin-bottom:0}
+    .doc-list{gap:10px}
   </style>
 </head>
 <body><div class="app-shell">
-  <header class="page-head"><a class="back-btn" href="index.html" aria-label="Về trang chủ"><i data-lucide="arrow-left" width="20"></i></a><h1>Hướng dẫn đặt hàng &amp; Câu hỏi thường gặp</h1></header>
+  <header class="page-head"><a class="back-btn" href="index.html" aria-label="Quay lại"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></a><h1>Hướng dẫn đặt hàng &amp; Câu hỏi thường gặp</h1></header>
   <div class="section-pad">
     <div class="doc-section">
       <div class="doc-title"><span class="ico">🛒</span><span>1. Hướng dẫn đặt hàng</span></div>
