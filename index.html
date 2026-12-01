@@ -650,6 +650,7 @@ body{padding-bottom:0}
 #P1 .pan>.f1 .view-tg{width:26px!important;height:26px!important;padding:0!important;margin-left:-4px;border-radius:8px!important;border-bottom:0!important;background:rgba(255,255,255,.6)!important;color:var(--gt)!important;opacity:1;flex:none;justify-content:center}
 #P1 .pan>.f1 .view-tg svg{width:15px;height:15px}
 @media (max-width:380px){#P1 .pan>.f1{gap:12px!important}}
+#checkoutQrBlock .qrw{margin-top:14px}
 </style>
 </head>
 <body>
@@ -780,9 +781,9 @@ body{padding-bottom:0}
    <div id="paymentOptionCard" class="f2 w">
     <div id="paymentOptions"></div>
     <div id="checkoutQrBlock">
-     <p class="hint" style="text-align:center;margin:14px 4px 8px">Có thể <b>chụp lại mã QR</b> này, xác nhận đơn trước để giữ đơn, rồi <b>chuyển khoản sau</b> ạ.</p>
      <div class="qrw"><div class="qrbox"><img src="https://lh3.googleusercontent.com/d/1La6YJxvq1zjtW8BUp_sLwKHb958Scxlr" alt="Mã QR chuyển khoản"><button type="button" class="qr-zoom" onclick="openQrZoom(this)" aria-label="Phóng to mã QR"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button></div></div>
      <p id="checkoutTotalNote" class="bank-total-note"></p>
+     <p class="hint" style="text-align:center;margin:0 4px 10px">Có thể <b>chụp lại mã QR</b> này, xác nhận đơn trước để giữ đơn, rồi <b>chuyển khoản sau</b> ạ.</p>
      <div class="cprow"><span>Copy nội dung chuyển khoản:</span><b id="checkoutCopyValue">Tên Facebook</b><button type="button" onclick="copyCheckoutBankText()" aria-label="Copy nội dung chuyển khoản"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button></div>
     </div>
    </div>
@@ -2017,7 +2018,7 @@ body{padding-bottom:0}
     /** Ô SĐT đang là chữ (Facebook link / email) chứ không phải số điện thoại → đơn nháp shop tạo. */
     function isDraftContact(value){const v=String(value||"").trim();return Boolean(v)&&/[a-z@]/i.test(v)}
     /** Link mở thẳng trang tra cứu của 1 đơn: ?tra=<SĐT hoặc chữ tra cứu>&don=<mã đơn>. */
-    function orderLookupLink(contact,orderId){return location.origin+location.pathname+"?tra="+encodeURIComponent(String(contact||"").trim())+"&don="+encodeURIComponent(orderId)}
+    function orderLookupLink(contact,orderId){return "https://diahwts.github.io/diah-shop/?tra="+encodeURIComponent(String(contact||"").trim())+"&don="+encodeURIComponent(orderId)}
     function applyOrderTab(){
       let shown=0;
       document.querySelectorAll("#orderResults .oca").forEach(c=>{const show=(c.dataset.done==="1")===(orderTab==="done");c.hidden=!show;if(show)shown++});
