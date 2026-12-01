@@ -1569,7 +1569,8 @@ body{padding-bottom:0}
       // Mặc định (Tất cả / Có sẵn / Pre-order): Album → Merch → Card, mỗi nhóm theo thứ tự dòng trong Sheet (từ trên xuống); hết hàng xuống cuối.
       // Merch = mọi phân loại đều là "Goods"; Card = mọi phân loại đều là "Card" (hoặc album tên có chữ Card); còn lại là Album.
       const firstRank=v=>Math.min(...v.map(p=>rowRank.has(p.id)?rowRank.get(p.id):1e9));
-      const kindRank=v=>{const specs=v.map(p=>normalizeText(p.specification));if(specs.every(x=>x==="card")||v.every(isCardProduct))return 2;if(specs.every(x=>x==="goods"))return 1;return 0};
+      // Card trước (mọi phân loại là "Card" / tên album có chữ Card) → Album (có PTB / Member / Weverse) → Merch (chỉ Goods); loại khác (vd Pre-order) xếp cùng nhóm Album.
+      const kindRank=v=>{const specs=v.map(p=>normalizeText(p.specification));if(specs.every(x=>x==="card")||v.every(isCardProduct))return 2;if(specs.some(x=>["ptb","member","weverse"].includes(x)))return 0;if(specs.every(x=>x==="goods"))return 1;return 0};
       const byDefault=(a,b)=>kindRank(a)-kindRank(b)||firstRank(a)-firstRank(b);
       const ordered=selectedCatalogFilter==="newest"
         ? [...list.filter(v=>v.some(i=>i.stock>0)).sort((a,b)=>newestRank(b)-newestRank(a)),...soldOutProducts.slice().sort((a,b)=>newestRank(b)-newestRank(a))]
