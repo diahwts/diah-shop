@@ -651,6 +651,8 @@ body{padding-bottom:0}
 #P1 .pan>.f1 .view-tg svg{width:15px;height:15px}
 @media (max-width:380px){#P1 .pan>.f1{gap:12px!important}}
 #checkoutQrBlock .qrw{margin-top:14px}
+.modal-card .edit-sec{margin:12px 0}
+.modal-card .edit-sec .fg2:last-child{margin-bottom:0}
 </style>
 </head>
 <body>
@@ -833,13 +835,14 @@ body{padding-bottom:0}
       <div class="fg2"><label for="editOrderPhone">Số điện thoại</label><input id="editOrderPhone" type="text" inputmode="text"></div>
       <div class="fg2"><label for="editOrderEmail">Email <span class="opt-t">(không bắt buộc)</span></label><input id="editOrderEmail" type="email" autocomplete="email"></div>
      </div>
-     <label class="shp2 payment-choice"><input type="radio" name="edit_shipping_provider" value="SPX"><span>Ship SPX nhận hàng sau 1-4 ngày</span></label>
-     <label class="shp2 payment-choice"><input type="radio" name="edit_shipping_provider" value="Be/Grab"><span>Ship Be/Grab nội thành Hà Nội nhận hàng ngay</span></label>
-     <label class="shp2 payment-choice"><input type="radio" name="edit_shipping_provider" value="Trực tiếp"><span>Giao dịch trực tiếp gần Keangnam, Landmark 72 Hà Nội</span></label>
-     <div class="fg2"><label for="editOrderCustomerName">Tên người nhận</label><input id="editOrderCustomerName" type="text"></div>
-     <div class="fg2"><label for="editOrderAddress">Địa chỉ</label><input id="editOrderAddress" type="text"></div>
-     <div class="fg2"><label for="editOrderNote">Ghi chú giao hàng</label><textarea id="editOrderNote"></textarea></div>
-     <label class="shp2 payment-choice"><input type="radio" name="edit_payment_method" value="Chuyển khoản" checked><span>Chuyển khoản</span></label>
+     <div class="edit-sec"><label class="shp2 payment-choice"><input type="radio" name="edit_shipping_provider" value="SPX"><span>Ship SPX nhận hàng sau 1-4 ngày <small class="field-hint">Phí ship: khoảng 14.000–19.000đ cho đơn 1kg (+5.000đ/kg tiếp theo, đơn trên 3.000.000đ SPX phụ thu 25.000đ hàng giá trị cao).</small></span></label>
+     <label class="shp2 payment-choice"><input type="radio" name="edit_shipping_provider" value="Be/Grab"><span>Ship Be/Grab nội thành Hà Nội nhận hàng ngay <small class="field-hint">Phí ship: ~25.000đ bán kính 5km, nhắn Facebook nếu cần shop tra ship trước, hoặc bạn đẹp có thể tự book ship.</small></span></label>
+     <label class="shp2 payment-choice"><input type="radio" name="edit_shipping_provider" value="Trực tiếp"><span>Giao dịch trực tiếp gần Keangnam, Landmark 72 Hà Nội <small class="field-hint">Thường từ 2~4h chiều các ngày, nhắn Facebook để hẹn trước.</small></span></label></div>
+     <div id="editDeliveryFields" class="edit-sec">
+      <div class="fg2"><label for="editOrderCustomerName">Tên người nhận</label><input id="editOrderCustomerName" type="text" autocomplete="name"></div>
+      <div class="fg2"><label for="editOrderAddress">Địa chỉ</label><small class="field-hint">Địa chỉ MỚI: sau sáp nhập theo thứ tự Tỉnh / Thành phố - Quận / Huyện - Phường / Xã - Địa chỉ chi tiết</small><input id="editOrderAddress" type="text"></div>
+      <div class="fg2"><label for="editOrderNote">Ghi chú giao hàng</label><textarea id="editOrderNote"></textarea></div>
+     </div>
      <button class="cta press" type="submit">Lưu thay đổi</button>
     </form>
    </div>
@@ -2223,8 +2226,15 @@ body{padding-bottom:0}
       document.getElementById("editOrderNote").value=pick(order,["note"]);
       const shippingValue=editOrderShippingValue(pick(order,["shipping_provider"]));
       form.querySelectorAll('input[name="edit_shipping_provider"]').forEach(input=>{input.checked=input.value===shippingValue});
+      updateEditDeliveryFields();
       document.getElementById("editOrderModal").classList.add("show");
     }
+    /** Như form mua hàng: giao dịch trực tiếp thì không cần tên người nhận / địa chỉ / ghi chú giao hàng. */
+    function updateEditDeliveryFields(){
+      const provider=document.querySelector('input[name="edit_shipping_provider"]:checked')?.value;
+      document.getElementById("editDeliveryFields").hidden=provider==="Trực tiếp";
+    }
+    document.querySelectorAll('input[name="edit_shipping_provider"]').forEach(input=>input.addEventListener("change",updateEditDeliveryFields));
     function closeEditOrderModal(){document.getElementById("editOrderModal").classList.remove("show")}
     function showEditOrderError(message){const box=document.getElementById("editOrderError");box.textContent=message;box.classList.add("show")}
     async function submitEditOrder(event){
