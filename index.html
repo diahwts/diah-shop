@@ -647,8 +647,8 @@ body{padding-bottom:0}
 .odraft-go:active{transform:translateY(1px);box-shadow:0 1px 0 #7f3129}
 .odraft+.ocopy{top:auto}
 .oca.is-focus{box-shadow:0 0 0 2px var(--primary)}
-#P1 .pan>.f1 .view-tg{width:26px!important;height:26px!important;padding:0!important;margin-left:-4px;border-radius:8px!important;border-bottom:0!important;background:rgba(255,255,255,.6)!important;color:var(--gt)!important;opacity:1;flex:none;justify-content:center}
-#P1 .pan>.f1 .view-tg svg{width:15px;height:15px}
+#P1 .pan>.fk .view-tg{width:28px!important;height:28px!important;padding:0!important;margin-left:0;border-radius:8px!important;border-bottom:0!important;background:rgba(255,255,255,.6)!important;color:var(--gt)!important;opacity:1;flex:none;justify-content:center}
+#P1 .pan>.fk .view-tg svg{width:15px;height:15px}
 @media (max-width:380px){#P1 .pan>.f1{gap:12px!important}}
 #P1 .pan>.f1{overflow-x:auto;scrollbar-width:none;justify-content:flex-start!important}
 #P1 .pan>.f1::-webkit-scrollbar{display:none}
@@ -1497,11 +1497,11 @@ body{padding-bottom:0}
       return `<div id="catalogFilters" class="f1" role="group" aria-label="Lọc sản phẩm theo loại">`+defs.map(([id,label])=>{
         const on=selectedCatalogFilter===id;
         return `<button type="button" data-f="${id}" aria-pressed="${on}" class="${on?"on":""}">${label}<em>${groupAlbums(filterVariants(id)).filter(v=>v.some(i=>i.stock>0)).length}</em></button>`;
-      }).join("")+viewToggleHtml()+`</div>`+
+      }).join("")+`</div>`+
       `<div class="fk" role="group" aria-label="Lọc theo loại sản phẩm">`+(selectedCatalogFilter!=="all"||selectedKindFilter?`<button type="button" class="fk-clear" data-clear aria-label="Bỏ lọc, xem tất cả"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span class="fk-clear-t">Bỏ lọc</span></button>`:"")+[["album","Album & Merch"],["card","Card"]].map(([id,label])=>{
         const on=selectedKindFilter===id;
         return `<button type="button" data-k="${id}" aria-pressed="${on}" class="${on?"on":""}">${label}<em>${groupAlbums(filterVariants(selectedCatalogFilter,id)).filter(v=>v.some(i=>i.stock>0)).length}</em></button>`;
-      }).join("")+`</div>`;
+      }).join("")+viewToggleHtml()+`</div>`;
     }
     let catalogView="grid";
     try{ if(localStorage.getItem("diah-catalog-view")==="list") catalogView="list"; }catch(error){}
@@ -1574,7 +1574,7 @@ body{padding-bottom:0}
       const byDefault=(a,b)=>kindRank(a)-kindRank(b)||firstRank(a)-firstRank(b);
       const ordered=selectedCatalogFilter==="newest"
         ? [...list.filter(v=>v.some(i=>i.stock>0)).sort((a,b)=>newestRank(b)-newestRank(a)),...soldOutProducts.slice().sort((a,b)=>newestRank(b)-newestRank(a))]
-        : [...list.filter(v=>v.some(i=>i.stock>0)).sort(byDefault),...soldOutProducts.slice().sort(byDefault)];
+        : [...availableProducts.slice().sort(byDefault),...preorderProducts.slice().sort((a,b)=>firstRank(a)-firstRank(b)),...soldOutProducts.slice().sort(byDefault)];  // pre-order xếp sau hàng có sẵn, theo thứ tự dòng trong Sheet
       renderedAlbums=ordered;
       grid.innerHTML=filters+(catalogView==="grid" ? `<div class="pgrid">${ordered.map(albumCardHtml).join("")}</div>` : ordered.map(albumRowHtml).join(""));
       fillImages(grid);
