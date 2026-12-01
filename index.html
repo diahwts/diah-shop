@@ -484,7 +484,14 @@ label.shp2:has(input:checked){box-shadow:0 0 0 1.5px rgba(30,47,56,.2);backgroun
 label.shp2:has(input:checked)::before{box-shadow:inset 0 0 0 6px var(--tealf)}
 label.shp2>span{flex:1}label.shp2 .field-hint{margin:2px 0 0}
 .f2.w #paymentOptions{margin-bottom:2px}
-.qrw{background:rgba(96,125,139,.16);border-radius:18px;padding:14px;margin-top:6px}.qrw .qrbox{margin:0 auto;width:200px;height:200px;border-radius:14px;box-shadow:none}
+.qrw{background:rgba(96,125,139,.16);border-radius:18px;padding:12px;margin-top:6px}.qrw .qrbox{position:relative;margin:0 auto;width:100%;height:auto;aspect-ratio:1;border-radius:14px;box-shadow:none;padding:10px}
+.qr-zoom{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.92);color:var(--ink);box-shadow:0 0 0 1px #E3EAEE;display:flex;align-items:center;justify-content:center}
+.qr-zoom::after{content:"";position:absolute;inset:-6px}
+.qr-zoom svg{display:block;width:17px;height:17px}
+.qr-full{position:fixed;inset:0;z-index:140;background:rgba(20,30,36,.86);display:flex;align-items:center;justify-content:center;padding:12px;animation:fade .2s}
+.qr-full .qrf-box{position:relative;width:min(100vw - 24px,100vh - 24px);aspect-ratio:1;background:#fff;border-radius:18px;padding:12px}
+.qr-full img{width:100%;height:100%;object-fit:contain;display:block}
+.qr-full .qrf-close{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:50%;background:#F1F5F7;color:var(--ink);font-size:22px;line-height:40px;text-align:center}
 /* checkbox chính sách */
 label.chk2{cursor:pointer;position:relative}
 label.chk2>input{position:absolute;opacity:0;pointer-events:none}
@@ -624,6 +631,25 @@ body{padding-bottom:0}
 .fk button em{font:700 12px var(--f-head)}
 /* Màn hẹp: nút Bỏ lọc chỉ còn dấu ✕ để 2 pill không bị xuống dòng */
 @media (max-width:380px){.fk .fk-clear-t{display:none}#P1 .pan>.fk .fk-clear{width:26px;height:26px;justify-content:center;border-radius:50%;background:rgba(255,255,255,.55);text-decoration:none}}
+/* Trang Đơn hàng: nút copy link tra cứu (góc phải trên) + khung đơn nháp */
+.oca{position:relative}
+.ocopy{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:10px;background:#F1F5F7;color:var(--ink);display:flex;align-items:center;justify-content:center}
+.ocopy::after{content:"";position:absolute;inset:-6px}
+.ocopy svg{display:block;width:16px;height:16px}
+.ocopy:active{transform:scale(.95)}
+.oca .ohd{padding-right:40px}
+.odraft-line{margin:6px 0 0;color:var(--danger-t);font:600 12.5px/1.5 var(--f-body)}.odraft-line b{font-weight:800}
+.odraft{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:var(--danger);border:1px solid rgba(168,68,58,.35);color:var(--danger-t);font:600 12.5px/1.5 var(--f-body)}
+.odraft b{font-weight:800}
+.odraft p{margin:0}
+.odraft .odraft-safe{margin-top:6px;font-weight:600;font-size:12px;color:var(--ink2)}
+.odraft-go{display:block;width:100%;margin-top:10px;height:40px;border-radius:999px;background:var(--danger-t);color:#fff;font:700 13.5px var(--f-head);box-shadow:0 2px 0 #7f3129}
+.odraft-go:active{transform:translateY(1px);box-shadow:0 1px 0 #7f3129}
+.odraft+.ocopy{top:auto}
+.oca.is-focus{box-shadow:0 0 0 2px var(--primary)}
+#P1 .pan>.f1 .view-tg{width:26px!important;height:26px!important;padding:0!important;margin-left:-4px;border-radius:8px!important;border-bottom:0!important;background:rgba(255,255,255,.6)!important;color:var(--gt)!important;opacity:1;flex:none;justify-content:center}
+#P1 .pan>.f1 .view-tg svg{width:15px;height:15px}
+@media (max-width:380px){#P1 .pan>.f1{gap:12px!important}}
 </style>
 </head>
 <body>
@@ -643,7 +669,7 @@ body{padding-bottom:0}
   <button type="button" class="amore l" id="aboutToggle" aria-expanded="false" onclick="toggleAbout()"><span id="aboutToggleText">Xem thêm giới thiệu shop</span><i aria-hidden="true">›</i></button>
   <section class="ab2" id="aboutMore" hidden><div class="cv2"><img src="home-banner-3.png" alt="Thông tin shop trên Shopee: sản phẩm, người theo dõi, đánh giá" loading="lazy"><img src="home-banner-1.png" alt="Sản phẩm nổi bật" loading="lazy"><img src="home-banner-2.png" alt="Sản phẩm nổi bật" loading="lazy"></div></section>
   <div id="offers"></div>
-  <div class="cr" id="categorySection"><div class="cat-row"><div class="cat-h"><h2 class="cat-l">Danh mục</h2><button type="button" id="viewToggle" class="view-tg" onclick="setCatalogView(catalogView==='grid'?'list':'grid')"></button></div><div class="upd hupd" aria-live="polite"><i id="syncDot" class="sync-dot"></i><span id="syncStatus"></span><span id="syncTime"></span></div></div></div>
+  <div class="cr" id="categorySection"><div class="cat-row"><div class="cat-h"><h2 class="cat-l">Danh mục</h2></div><div class="upd hupd" aria-live="polite"><i id="syncDot" class="sync-dot"></i><span id="syncStatus"></span><span id="syncTime"></span></div></div></div>
   <div class="rp" id="catalogPanel" data-c="sky"><div class="rl"><div id="categoryRail" role="group" aria-label="Danh mục"></div></div><div class="pan" id="productGrid" aria-live="polite"></div></div>
  </div>
  <footer class="foot">
@@ -755,12 +781,12 @@ body{padding-bottom:0}
     <div id="paymentOptions"></div>
     <div id="checkoutQrBlock">
      <p class="hint" style="text-align:center;margin:14px 4px 8px">Có thể <b>chụp lại mã QR</b> này, xác nhận đơn trước để giữ đơn, rồi <b>chuyển khoản sau</b> ạ.</p>
-     <div class="qrw"><div class="qrbox"><img src="https://lh3.googleusercontent.com/d/1La6YJxvq1zjtW8BUp_sLwKHb958Scxlr" alt="Mã QR chuyển khoản"></div></div>
+     <div class="qrw"><div class="qrbox"><img src="https://lh3.googleusercontent.com/d/1La6YJxvq1zjtW8BUp_sLwKHb958Scxlr" alt="Mã QR chuyển khoản"><button type="button" class="qr-zoom" onclick="openQrZoom(this)" aria-label="Phóng to mã QR"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button></div></div>
      <p id="checkoutTotalNote" class="bank-total-note"></p>
      <div class="cprow"><span>Copy nội dung chuyển khoản:</span><b id="checkoutCopyValue">Tên Facebook</b><button type="button" onclick="copyCheckoutBankText()" aria-label="Copy nội dung chuyển khoản"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button></div>
     </div>
    </div>
-   <p class="hint up" style="margin:0 4px 8px">Đơn hàng của bạn sẽ được lưu vào Google Sheet để xử lý.</p>
+   <p class="hint up" style="margin:0 4px 8px">Đơn hàng của bạn sẽ được lưu vào Google Sheet để xử lý. Thông tin của bạn chỉ dùng để giao hàng.</p>
    <label class="chk2 policy-consent" for="policyConsent"><input id="policyConsent" type="checkbox" required><span>Tôi đã đọc và đồng ý với <a href="bao-mat.html" target="_blank" rel="noopener noreferrer">Chính sách Bảo mật</a> và <a href="van-chuyen-doi-tra.html" target="_blank" rel="noopener noreferrer">Giao hàng &amp; Đổi trả</a>.</span></label>
    <button id="placeOrderBtn" class="cta press" type="submit" style="width:100%;margin:6px 0 4px">Xác nhận đơn hàng</button>
   </form>
@@ -1260,7 +1286,7 @@ body{padding-bottom:0}
       plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',ok:'<path d="m5 12 5 5 9-10"/>',
       trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',gift:'<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M12 9v11M4 13h16M12 9c-3 0-4-4-1.5-4S12 9 12 9zm0 0c3 0 4-4 1.5-4S12 9 12 9z"/>',
       spark:'<path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>',clock:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',truck:'<path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="17" r="1.6"/><circle cx="17" cy="17" r="1.6"/>',
-      card:'<rect x="3" y="6" width="18" height="12" rx="3"/><path d="M3 10h18"/>',edit:'<path d="M4 20h4l10-10-4-4L4 16z"/>'
+      card:'<rect x="3" y="6" width="18" height="12" rx="3"/><path d="M3 10h18"/>',link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',edit:'<path d="M4 20h4l10-10-4-4L4 16z"/>'
     };
     function ic(name){return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+ICONS[name]+'</svg>'}
     const GROUP_PALETTE=["sky","mint","lilac","butter","orange","green"];
@@ -1460,7 +1486,7 @@ body{padding-bottom:0}
       return `<div id="catalogFilters" class="f1" role="group" aria-label="Lọc sản phẩm theo loại">`+defs.map(([id,label])=>{
         const on=selectedCatalogFilter===id || (id==="newest" && selectedCatalogFilter==="all");
         return `<button type="button" data-f="${id}" aria-pressed="${on}" class="${on?"on":""}">${label}<em>${groupAlbums(filterVariants(id)).filter(v=>v.some(i=>i.stock>0)).length}</em></button>`;
-      }).join("")+`</div>`+
+      }).join("")+viewToggleHtml()+`</div>`+
       `<div class="fk" role="group" aria-label="Lọc theo loại sản phẩm">`+(selectedCatalogFilter!=="available"||selectedKindFilter?`<button type="button" class="fk-clear" data-clear aria-label="Bỏ lọc, về mặc định Có sẵn"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span class="fk-clear-t">Bỏ lọc</span></button>`:"")+[["album","Album & Merch"],["card","Card"]].map(([id,label])=>{
         const on=selectedKindFilter===id;
         return `<button type="button" data-k="${id}" aria-pressed="${on}" class="${on?"on":""}">${label}<em>${groupAlbums(filterVariants(selectedCatalogFilter,id)).filter(v=>v.some(i=>i.stock>0)).length}</em></button>`;
@@ -1474,6 +1500,10 @@ body{padding-bottom:0}
       syncViewToggle();renderProducts();
     }
     /** Nút cạnh "Danh mục" hiện icon của kiểu xem sẽ chuyển sang. */
+    function viewToggleHtml(){
+      const next=catalogView==="grid"?"list":"grid", label=next==="grid"?"Xem dạng lưới":"Xem dạng danh sách";
+      return '<button type="button" class="view-tg" data-view="'+next+'" aria-label="'+label+'" title="'+label+'">'+VIEW_ICONS[next]+'</button>';
+    }
     function syncViewToggle(){
       const btn=document.getElementById("viewToggle");if(!btn)return;
       const next=catalogView==="grid"?"list":"grid", label=next==="grid"?"Xem dạng lưới":"Xem dạng danh sách";
@@ -1944,8 +1974,12 @@ body{padding-bottom:0}
         // "Pre-order" dùng gạch nối không ngắt dòng (U+2011) để chữ không bị xuống dòng ở dấu gạch
         const keepHyphen=value=>String(value).replace(/pre-order/gi,match=>match.replace("-","‑"));
         const tile=(icon,v)=>`<div class="otl ${statusClass(v)}"><span class="oti">${ic(icon)}</span><b>${escapeHTML(keepHyphen(v))}</b></div>`;
-        const card=document.createElement("article");card.className="oca";card.dataset.done=isDelivered?"1":"0";
-        card.innerHTML=`<div class="ohd"><div class="oh2"><b>${escapeHTML(code)}</b><span class="chip ${isPreorder?"c-lilac":"c-mint"}">${isPreorder?keepHyphen("Pre-order"):"Có sẵn"}</span></div><span class="odt2">${escapeHTML(formatDateTimeVN(date))}</span></div>
+        // Đơn nháp: shop tạo khi chưa có SĐT, ô SĐT đang là Facebook link / email để khách tra cứu được
+        const isDraft=isDraftContact(pick(row,["phone"]));
+        const card=document.createElement("article");card.className="oca";card.dataset.done=isDelivered?"1":"0";card.dataset.oid=code;
+        const isDirect=/gdtt|trực tiếp|truc tiep/i.test(shippingProvider);
+        const draftBox="";
+        card.innerHTML=`${draftBox}<button type="button" class="ocopy" aria-label="Copy link tra cứu đơn ${escapeHTML(code)}" title="Copy link tra cứu đơn">${ic("link")}</button><div class="ohd"><div class="oh2"><b>${escapeHTML(code)}</b><span class="chip ${isPreorder?"c-lilac":"c-mint"}">${isPreorder?keepHyphen("Pre-order"):"Có sẵn"}</span></div><span class="odt2">${escapeHTML(formatDateTimeVN(date))}</span></div>
           <div class="steps" style="margin:14px 0 4px" aria-label="Tiến độ giao hàng: ${escapeHTML(shippingStatus)}">${stepsHTML}</div>
           <div class="otls">${tile("card",paymentStatus)}${tile("truck",shippingStatus)}</div>
           ${note?`<p class="onote">${escapeHTML(note)}</p>`:""}
@@ -1954,8 +1988,11 @@ body{padding-bottom:0}
           <div class="orw"><span>Tổng thanh toán</span><b>${money(total)}</b></div>
           <div class="orw"><span>Vận chuyển</span><b>${shippingValue}</b></div>
           <div class="odv"></div><div class="osh"><h3 class="olb">Giao đến</h3>${isDelivered?"":`<button type="button" class="epill" aria-label="Sửa thông tin giao hàng">${ic("edit")}Sửa</button>`}</div>
-          <p class="orc">${escapeHTML(customerName)} · ${escapeHTML(contactPhone)}</p><p class="oad">${escapeHTML(address)}</p>
+          <p class="orc">${escapeHTML(customerName)} · ${isDraft?"<i class=\"mu\">Chưa có SĐT</i>":escapeHTML(contactPhone)}</p><p class="oad">${escapeHTML(address)}</p>${isDraft?`<p class="odraft-line">Sau khi điền <b>Số điện thoại</b>, đơn sẽ chỉ tra cứu được bằng số điện thoại từ lần sau.</p>`:""}
           <div class="odv"></div><div class="obl${owed>0?" owed":""}"><span>Còn thiếu</span><b>${money(owed)}</b></div>`;
+        card.querySelector(".ocopy").addEventListener("click",async()=>{const ok=await copyTextToClipboard(orderLookupLink(pick(row,["phone"])||currentOrdersPhone,code));showToast(ok?"Đã copy link tra cứu đơn "+code:"Không copy được");});
+        const draftGo=card.querySelector(".odraft-go");
+        if(draftGo) draftGo.addEventListener("click",()=>openEditOrderModal(code));
         const editBtn=card.querySelector(".epill");
         if(editBtn) editBtn.addEventListener("click",()=>openEditOrderModal(code));
         if(owed>0){
@@ -1969,10 +2006,18 @@ body{padding-bottom:0}
       const nDoing=rows.length-nDone;
       document.getElementById("orderCountDoing").textContent=nDoing;document.getElementById("orderCountDone").textContent=nDone;
       const empty=document.createElement("div");empty.className="empty";empty.id="orderTabEmpty";empty.textContent="Chưa có đơn nào";results.appendChild(empty);
-      orderTab=nDoing>0?"doing":"done";applyOrderTab();
+      orderTab=nDoing>0?"doing":"done";
+      const focusCard=focusOrderId?results.querySelector('.oca[data-oid="'+CSS.escape(focusOrderId)+'"]'):null;
+      if(focusCard) orderTab=focusCard.dataset.done==="1"?"done":"doing";
+      applyOrderTab();
       tabs.hidden=false;state.hidden=true;results.hidden=false;
+      if(focusCard){focusOrderId="";setTimeout(()=>{focusCard.scrollIntoView({behavior:"smooth",block:"start"});focusCard.classList.add("is-focus");},80);}
     }
-    let orderTab="doing";
+    let orderTab="doing", focusOrderId="", linkLookup=null;
+    /** Ô SĐT đang là chữ (Facebook link / email) chứ không phải số điện thoại → đơn nháp shop tạo. */
+    function isDraftContact(value){const v=String(value||"").trim();return Boolean(v)&&/[a-z@]/i.test(v)}
+    /** Link mở thẳng trang tra cứu của 1 đơn: ?tra=<SĐT hoặc chữ tra cứu>&don=<mã đơn>. */
+    function orderLookupLink(contact,orderId){return location.origin+location.pathname+"?tra="+encodeURIComponent(String(contact||"").trim())+"&don="+encodeURIComponent(orderId)}
     function applyOrderTab(){
       let shown=0;
       document.querySelectorAll("#orderResults .oca").forEach(c=>{const show=(c.dataset.done==="1")===(orderTab==="done");c.hidden=!show;if(show)shown++});
@@ -1981,7 +2026,9 @@ body{padding-bottom:0}
     }
     document.getElementById("orderTabs").addEventListener("click",event=>{const b=event.target.closest("button[data-ot]");if(!b)return;orderTab=b.dataset.ot;applyOrderTab()});
     async function fetchOrdersByPhone(phone){
-      const url=`${APPS_SCRIPT_URL}?action=orders&phone=${encodeURIComponent(phone)}&key=${encodeURIComponent(APP_SECRET)}`;
+      // Mở từ link shop gửi (?tra=…&don=…) → gửi kèm mã đơn: backend mở đúng đơn đó kể cả khi khách đã đổi ô SĐT
+      const don=linkLookup && linkLookup.tra===phone ? linkLookup.don : "";
+      const url=`${APPS_SCRIPT_URL}?action=orders&phone=${encodeURIComponent(phone)}${don?`&don=${encodeURIComponent(don)}`:""}&key=${encodeURIComponent(APP_SECRET)}`;
       // Tăng timeout (12s→20s) và giữ 1 lần thử lại: lần tra cứu đầu tiên sau khi vừa đặt đơn có
       // thể chậm hơn bình thường (Apps Script "thức dậy" sau khi rảnh + sheet vừa ghi xong cần
       // tính lại công thức) — cho thêm thời gian để tránh báo lỗi oan trong khi dữ liệu thật ra
@@ -2016,7 +2063,7 @@ body{padding-bottom:0}
         // dụng thời gian điền form + quét mã chuyển khoản làm bộ đệm — xem ensureStockPrefetch().
         ensureStockPrefetch();
       }
-      if(view==="home" && location.search.includes("sp=")) history.replaceState(null,"",location.pathname);
+      if(view==="home" && /(sp|tra)=/.test(location.search)) history.replaceState(null,"",location.pathname);
       if(view==="home" && (selectedCatalogFilter!=="available" || selectedKindFilter)){
         selectedCatalogFilter="available";selectedKindFilter="";
         renderCategories();
@@ -2164,7 +2211,11 @@ body{padding-bottom:0}
       form.dataset.verifyPhone=orderField(order,["phone"],currentOrdersPhone);
       document.getElementById("editOrderFacebookLink").value=pick(order,["facebook_link"]);
       document.getElementById("editOrderFacebookName").value=pick(order,["facebook_name"]);
-      document.getElementById("editOrderPhone").value=orderField(order,["phone"],"");
+      const draftPhone=isDraftContact(pick(order,["phone"]));
+      form.dataset.draft=draftPhone?"1":"";
+      const phoneInput=document.getElementById("editOrderPhone");
+      phoneInput.value=draftPhone?"":orderField(order,["phone"],"");
+      phoneInput.placeholder=draftPhone?"Điền số điện thoại nhận hàng *":"";
       document.getElementById("editOrderEmail").value=pick(order,["email"]);
       document.getElementById("editOrderCustomerName").value=orderField(order,["customer_name"],"");
       document.getElementById("editOrderAddress").value=orderField(order,["address"],"");
@@ -2194,6 +2245,7 @@ body{padding-bottom:0}
         payment_method:form.querySelector('input[name="edit_payment_method"]:checked')?.value || "Chuyển khoản"
       };
       if(!fields.facebook_name){showEditOrderError("Vui lòng nhập Tên Facebook.");return}
+      if(form.dataset.draft==="1" && !/^0\d{9}$/.test(fields.phone.replace(/\D/g,""))){showEditOrderError("Vui lòng điền số điện thoại 10 số để hoàn thành đơn.");return}
       if(!fields.email){showEditOrderError("Vui lòng nhập Email.");return}
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email)){showEditOrderError("Email chưa đúng định dạng.");return}
       const button=form.querySelector('button[type="submit"]');button.disabled=true;setLoading(true,"Đang lưu thông tin…","Kết nối thường mất 5 giây.");
@@ -2204,7 +2256,10 @@ body{padding-bottom:0}
       }catch(error){setLoading(false);button.disabled=false;showEditOrderError("Không thể kết nối Google Sheet. Vui lòng thử lại.");return}
       setLoading(false);button.disabled=false;
       if(!result || !result.ok){showEditOrderError(result && result.error || "Không thể lưu thông tin. Vui lòng thử lại.");return}
-      closeEditOrderModal();showToast("Đã cập nhật thông tin đơn hàng.");
+      closeEditOrderModal();
+      const wasDraft=form.dataset.draft==="1";
+      showToast(wasDraft?"Đã lưu! Từ lần sau bạn tra cứu đơn bằng số điện thoại "+fields.phone+" nhé.":"Đã cập nhật thông tin đơn hàng.");
+      if(wasDraft){document.getElementById("orderLookupPhone").value=fields.phone;linkLookup=null;}
       const nextPhone=fields.phone || currentOrdersPhone;
       currentOrdersPhone=nextPhone;
       try{renderOrderResults(await fetchOrdersByPhone(nextPhone))}catch(error){}
@@ -2355,12 +2410,34 @@ body{padding-bottom:0}
     function returnToShop(){document.getElementById("checkoutForm").reset();clearCheckoutDraft();updateDeliveryFields();showView("home")}
 
     const dataHandler={onDataChanged(){}};
+    /** Link shop gửi khách (?tra=…&don=…): mở trang Đơn hàng, tự tra cứu và cuộn tới đúng đơn. */
+    function openLookupLinkOnce(){
+      const q=new URLSearchParams(location.search), tra=q.get("tra");
+      if(!tra) return;
+      focusOrderId=q.get("don")||"";
+      linkLookup={tra:tra.trim().replace(/\s/g,""),don:focusOrderId};
+      showView("orders");
+      document.getElementById("orderLookupPhone").value=tra;
+      document.getElementById("orderLookupForm").requestSubmit();
+    }
+    /** Bấm nút phóng to: mã QR hiện toàn màn hình (khung vuông, giữ nguyên tỉ lệ ảnh). Bấm ra ngoài / ✕ / Esc để đóng. */
+    function openQrZoom(btn){
+      const src=btn.closest(".qrbox").querySelector("img").src;
+      const box=document.createElement("div");box.className="qr-full";box.setAttribute("role","dialog");box.setAttribute("aria-label","Mã QR chuyển khoản");
+      box.innerHTML='<div class="qrf-box"><img alt="Mã QR chuyển khoản" src="'+escapeHTML(src)+'"><button type="button" class="qrf-close" aria-label="Đóng">×</button></div>';
+      const close=()=>{box.remove();document.removeEventListener("keydown",esc)};
+      const esc=(e)=>{if(e.key==="Escape")close()};
+      box.addEventListener("click",(e)=>{if(e.target===box||e.target.closest(".qrf-close"))close()});
+      document.addEventListener("keydown",esc);
+      document.body.appendChild(box);box.querySelector(".qrf-close").focus();
+    }
     async function initApp(){
       lucide.createIcons();restoreCheckoutDraft();document.querySelectorAll('input[name="shipping_provider"]').forEach(input=>input.addEventListener("change",()=>{updateDeliveryFields();saveCheckoutDraft();updateCartUI()}));updateDeliveryFields();
       // Khách vào web LẦN ĐẦU (chưa có localStorage) sẽ dùng dữ liệu nhúng sẵn lúc deploy để
       // hiện sản phẩm ngay, thay vì chờ gọi API xong mới thấy gì đó (xem restoreEmbeddedSnapshot).
       const restored=restoreCachedProducts() || restoreEmbeddedSnapshot();
       if(!restored){setSyncState("loading");renderCategories();renderProducts();}
+      openLookupLinkOnce();
       await loadProducts(false,new URLSearchParams(location.search).has("nocache"));
       setInterval(()=>loadProducts(false),300000);
     }
