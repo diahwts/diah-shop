@@ -650,6 +650,13 @@ body{padding-bottom:0}
 #P1 .pan>.f1 .view-tg{width:26px!important;height:26px!important;padding:0!important;margin-left:-4px;border-radius:8px!important;border-bottom:0!important;background:rgba(255,255,255,.6)!important;color:var(--gt)!important;opacity:1;flex:none;justify-content:center}
 #P1 .pan>.f1 .view-tg svg{width:15px;height:15px}
 @media (max-width:380px){#P1 .pan>.f1{gap:12px!important}}
+#P1 .pan>.f1{overflow-x:auto;scrollbar-width:none;justify-content:flex-start!important}
+#P1 .pan>.f1::-webkit-scrollbar{display:none}
+#P1 .pan>.f1>button:first-child{margin-left:auto}
+#P1 .pan>.f1>button{flex:none}
+/* cột sản phẩm không được nở theo hàng lọc (hàng lọc tự cuộn ngang khi màn hẹp) */
+#P1 .rp{grid-template-columns:84px minmax(0,1fr)!important}
+#P1 .pan{min-width:0}
 #checkoutQrBlock .qrw{margin-top:14px}
 .modal-card .edit-sec{margin:12px 0}
 .modal-card .edit-sec .fg2:last-child{margin-bottom:0}
@@ -862,7 +869,7 @@ body{padding-bottom:0}
     // dò URL Web App một cách mù quáng — không phải bí mật tuyệt đối (ai xem mã nguồn trang này
     // đều thấy được), nhưng chặn được phần lớn truy cập tự động từ bên ngoài trang web.
     const APP_SECRET = "diah-wts-2025-k9x2";
-    let products = [], cart = [], promotions = [], selectedCategory = "all", selectedCatalogFilter = "available", selectedKindFilter = "", selectedProduct = null, selectedVariant = null, checkoutKind = "ready";
+    let products = [], cart = [], promotions = [], selectedCategory = "all", selectedCatalogFilter = "all", selectedKindFilter = "", selectedProduct = null, selectedVariant = null, checkoutKind = "ready";
     // Theo dõi trạng thái tải sản phẩm hiện tại ("loading"/"ready"/"error") để renderProducts()
     // biết phân biệt "đang tải lần đầu" (chưa có kết quả gì) với "đã thử tải nhưng thất bại thật
     // sự" — trước đây cả 2 trường hợp đều hiện chung 1 câu "Không thể tải sản phẩm", khiến khách
@@ -1468,7 +1475,7 @@ body{padding-bottom:0}
     document.getElementById("categoryRail").addEventListener("click",event=>{
       const btn=event.target.closest("button[data-i]");if(!btn)return;
       const c=categories()[Number(btn.dataset.i)];if(!c)return;
-      selectedCategory=c.id;selectedCatalogFilter="available";selectedKindFilter="";renderCategories();renderProducts();
+      selectedCategory=c.id;selectedCatalogFilter="all";selectedKindFilter="";renderCategories();renderProducts();
     });
     function setCatalogFilter(id){
       if(selectedCatalogFilter===id)return;
@@ -1486,12 +1493,12 @@ body{padding-bottom:0}
       ));
     }
     function renderCatalogFilters(){
-      const defs=[["available","Có sẵn"],["preorder","Pre-order"],["newest","Mới về"]];
+      const defs=[["all","Tất cả"],["available","Có sẵn"],["preorder","Pre-order"],["newest","Mới về"]];
       return `<div id="catalogFilters" class="f1" role="group" aria-label="Lọc sản phẩm theo loại">`+defs.map(([id,label])=>{
-        const on=selectedCatalogFilter===id || (id==="newest" && selectedCatalogFilter==="all");
+        const on=selectedCatalogFilter===id;
         return `<button type="button" data-f="${id}" aria-pressed="${on}" class="${on?"on":""}">${label}<em>${groupAlbums(filterVariants(id)).filter(v=>v.some(i=>i.stock>0)).length}</em></button>`;
       }).join("")+viewToggleHtml()+`</div>`+
-      `<div class="fk" role="group" aria-label="Lọc theo loại sản phẩm">`+(selectedCatalogFilter!=="available"||selectedKindFilter?`<button type="button" class="fk-clear" data-clear aria-label="Bỏ lọc, về mặc định Có sẵn"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span class="fk-clear-t">Bỏ lọc</span></button>`:"")+[["album","Album & Merch"],["card","Card"]].map(([id,label])=>{
+      `<div class="fk" role="group" aria-label="Lọc theo loại sản phẩm">`+(selectedCatalogFilter!=="all"||selectedKindFilter?`<button type="button" class="fk-clear" data-clear aria-label="Bỏ lọc, xem tất cả"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span class="fk-clear-t">Bỏ lọc</span></button>`:"")+[["album","Album & Merch"],["card","Card"]].map(([id,label])=>{
         const on=selectedKindFilter===id;
         return `<button type="button" data-k="${id}" aria-pressed="${on}" class="${on?"on":""}">${label}<em>${groupAlbums(filterVariants(selectedCatalogFilter,id)).filter(v=>v.some(i=>i.stock>0)).length}</em></button>`;
       }).join("")+`</div>`;
@@ -1559,18 +1566,22 @@ body{padding-bottom:0}
       // "Mới về": album có phân loại thêm gần nhất (nằm cuối COGS) lên đầu; hết hàng xuống cuối.
       const rowRank=new Map(products.map((p,i)=>[p.id,i]));
       const newestRank=v=>Math.max(...v.map(p=>rowRank.get(p.id)||0));
-      const isNewest=selectedCatalogFilter==="newest"||selectedCatalogFilter==="all";
-      const ordered=isNewest
+      // Mặc định (Tất cả / Có sẵn / Pre-order): Album → Merch → Card, mỗi nhóm theo thứ tự dòng trong Sheet (từ trên xuống); hết hàng xuống cuối.
+      // Merch = mọi phân loại đều là "Goods"; Card = mọi phân loại đều là "Card" (hoặc album tên có chữ Card); còn lại là Album.
+      const firstRank=v=>Math.min(...v.map(p=>rowRank.has(p.id)?rowRank.get(p.id):1e9));
+      const kindRank=v=>{const specs=v.map(p=>normalizeText(p.specification));if(specs.every(x=>x==="card")||v.every(isCardProduct))return 2;if(specs.every(x=>x==="goods"))return 1;return 0};
+      const byDefault=(a,b)=>kindRank(a)-kindRank(b)||firstRank(a)-firstRank(b);
+      const ordered=selectedCatalogFilter==="newest"
         ? [...list.filter(v=>v.some(i=>i.stock>0)).sort((a,b)=>newestRank(b)-newestRank(a)),...soldOutProducts.slice().sort((a,b)=>newestRank(b)-newestRank(a))]
-        : [...availableProducts,...preorderProducts,...soldOutProducts];
+        : [...list.filter(v=>v.some(i=>i.stock>0)).sort(byDefault),...soldOutProducts.slice().sort(byDefault)];
       renderedAlbums=ordered;
       grid.innerHTML=filters+(catalogView==="grid" ? `<div class="pgrid">${ordered.map(albumCardHtml).join("")}</div>` : ordered.map(albumRowHtml).join(""));
       fillImages(grid);
     }
     document.getElementById("productGrid").addEventListener("click",event=>{
       const filter=event.target.closest("button[data-f]");
-      if(filter){const id=filter.dataset.f;setCatalogFilter(selectedCatalogFilter===id && id!=="newest"?"newest":id);return}
-      if(event.target.closest("button[data-clear]")){selectedCatalogFilter="available";selectedKindFilter="";renderProducts();return}
+      if(filter){const id=filter.dataset.f;setCatalogFilter(selectedCatalogFilter===id?"all":id);return}
+      if(event.target.closest("button[data-clear]")){selectedCatalogFilter="all";selectedKindFilter="";renderProducts();return}
       const kind=event.target.closest("button[data-k]");
       if(kind){selectedKindFilter=selectedKindFilter===kind.dataset.k?"":kind.dataset.k;renderProducts();return}
       const viewBtn=event.target.closest("button[data-view]");
@@ -2068,8 +2079,8 @@ body{padding-bottom:0}
         ensureStockPrefetch();
       }
       if(view==="home" && /(sp|tra)=/.test(location.search)) history.replaceState(null,"",location.pathname);
-      if(view==="home" && (selectedCatalogFilter!=="available" || selectedKindFilter)){
-        selectedCatalogFilter="available";selectedKindFilter="";
+      if(view==="home" && (selectedCatalogFilter!=="all" || selectedKindFilter)){
+        selectedCatalogFilter="all";selectedKindFilter="";
         renderCategories();
         renderProducts();
       }
