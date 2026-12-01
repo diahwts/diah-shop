@@ -767,7 +767,7 @@ body{padding-bottom:0}
     <div class="fg2"><label for="facebookName">Tên Facebook *</label><input id="facebookName" type="text" required></div>
     <div class="g2">
      <div class="fg2"><label for="phone">Số điện thoại *</label><input id="phone" type="tel" inputmode="tel" required></div>
-     <div class="fg2"><label for="email">Email *</label><input id="email" type="email" autocomplete="email" required></div>
+     <div class="fg2"><label for="email">Email <span class="opt-t">(không bắt buộc)</span></label><input id="email" type="email" autocomplete="email"></div>
     </div>
    </div>
    <div class="f2 w"><label class="shp2 payment-choice"><input type="radio" name="shipping_provider" value="SPX" checked><span>Ship SPX nhận hàng sau 1-4 ngày <small class="field-hint">Phí ship: khoảng 14.000–19.000đ cho đơn 1kg (+5.000đ/kg tiếp theo, đơn trên 3.000.000đ SPX phụ thu 25.000đ hàng giá trị cao).</small></span></label>
@@ -831,7 +831,7 @@ body{padding-bottom:0}
      <div class="fg2"><label for="editOrderFacebookName">Tên Facebook *</label><input id="editOrderFacebookName" type="text"></div>
      <div class="g2">
       <div class="fg2"><label for="editOrderPhone">Số điện thoại</label><input id="editOrderPhone" type="text" inputmode="text"></div>
-      <div class="fg2"><label for="editOrderEmail">Email *</label><input id="editOrderEmail" type="email" autocomplete="email"></div>
+      <div class="fg2"><label for="editOrderEmail">Email <span class="opt-t">(không bắt buộc)</span></label><input id="editOrderEmail" type="email" autocomplete="email"></div>
      </div>
      <label class="shp2 payment-choice"><input type="radio" name="edit_shipping_provider" value="SPX"><span>Ship SPX nhận hàng sau 1-4 ngày</span></label>
      <label class="shp2 payment-choice"><input type="radio" name="edit_shipping_provider" value="Be/Grab"><span>Ship Be/Grab nội thành Hà Nội nhận hàng ngay</span></label>
@@ -2247,8 +2247,7 @@ body{padding-bottom:0}
       };
       if(!fields.facebook_name){showEditOrderError("Vui lòng nhập Tên Facebook.");return}
       if(form.dataset.draft==="1" && !/^0\d{9}$/.test(fields.phone.replace(/\D/g,""))){showEditOrderError("Vui lòng điền số điện thoại 10 số để hoàn thành đơn.");return}
-      if(!fields.email){showEditOrderError("Vui lòng nhập Email.");return}
-      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email)){showEditOrderError("Email chưa đúng định dạng.");return}
+      if(fields.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email)){showEditOrderError("Email chưa đúng định dạng.");return}
       const button=form.querySelector('button[type="submit"]');button.disabled=true;setLoading(true,"Đang lưu thông tin…","Kết nối thường mất 5 giây.");
       let result;
       try{
@@ -2305,8 +2304,7 @@ body{padding-bottom:0}
       if(!orderItems.length){showFormError("Nhóm sản phẩm này không có sản phẩm trong giỏ hàng.");return}
       if(!fields.facebook_name){showFormError("Vui lòng nhập Tên Facebook.");return}
       if(!fields.phone){showFormError("Vui lòng nhập số điện thoại.");return}
-      if(!fields.email){showFormError("Vui lòng nhập Email.");return}
-      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email)){showFormError("Email chưa đúng định dạng.");return}
+      if(fields.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email)){showFormError("Email chưa đúng định dạng.");return}
       const missing=missingBundleRequirements();
       if(missing.length){showNoteModal("Chưa đủ điều kiện thanh toán",`Chú thích: ${missing[0].brief}`);return}
       if(!paymentConfirmed){
