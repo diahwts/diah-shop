@@ -667,7 +667,8 @@ body{padding-bottom:0}
 .rw .tile.im::after,.sgi .tile.im::after,.ci .tile.im::after{bottom:3px;font-size:5px;letter-spacing:0}
 /* Khung thông tin chuyển khoản dưới mã QR */
 .payinfo{width:fit-content;min-width:min(100%,280px);max-width:100%;margin:12px auto 0;background:#fff;border-radius:16px;box-shadow:0 0 0 1px #E3EAEE;padding:2px 14px}
-.payinfo-row{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:48px;padding:6px 0}
+.payinfo-row{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:36px;padding:2px 0}
+.payinfo-row:first-child{padding-top:8px}
 .payinfo-row+.payinfo-row{border-top:0}
 .payinfo .pi-l{font:600 13px/1.35 var(--f-body);color:var(--ink2);text-align:left}
 .payinfo .pi-l small{display:block;font-size:11.5px;font-weight:600;color:var(--ink2);opacity:.85}
@@ -680,6 +681,10 @@ body{padding-bottom:0}
 .payinfo .pi-nw{white-space:nowrap;flex:none}
 .payinfo .payinfo-hint{width:0;min-width:100%;border-top:1px solid #EDF2F5;padding:10px 0 12px;margin:0;text-align:center;font:600 12px/1.5 var(--f-body);color:var(--ink2)}
 .payinfo-hint b{font-weight:800;color:var(--ink)}
+/* Nút hiển thị QR + dòng nhắc điền thông tin */
+.qr-show{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin-top:10px;border-radius:999px;background:#F1F5F7;color:var(--ink);font:700 14px var(--f-head);box-shadow:0 0 0 1px #E3EAEE}
+.qr-show:active{transform:scale(.98)}
+.qr-need{margin:8px 4px 0;color:var(--danger-t);font:700 12.5px/1.5 var(--f-body);text-align:center}
 </style>
 </head>
 <body>
@@ -809,7 +814,9 @@ body{padding-bottom:0}
    </div>
    <div id="paymentOptionCard" class="f2 w">
     <div id="paymentOptions"></div>
-    <div id="checkoutQrBlock">
+    <button type="button" class="qr-show" id="qrShowBtn" onclick="showCheckoutQr()">Hiển thị QR thanh toán</button>
+    <p class="qr-need" id="qrNeed" role="alert" hidden>Vui lòng điền đủ Link Facebook, Tên Facebook và Số điện thoại để hiển thị mã QR.</p>
+    <div id="checkoutQrBlock" hidden>
      <div class="qrw"><div class="qrbox"><img src="https://lh3.googleusercontent.com/d/1La6YJxvq1zjtW8BUp_sLwKHb958Scxlr" alt="Mã QR chuyển khoản"><button type="button" class="qr-zoom" onclick="openQrZoom(this)" aria-label="Phóng to mã QR"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button></div></div>
      <div class="payinfo">
       <div class="payinfo-row" id="checkoutTotalNote"></div>
@@ -2096,7 +2103,7 @@ body{padding-bottom:0}
         checkoutKind=kind || (cart.some(item=>item.preorder) && !cart.some(item=>!item.preorder) ? "preorder" : "ready");
         const missing=missingBundleRequirements();
         if(missing.length){showNoteModal("Chưa đủ điều kiện thanh toán",`Chú thích: ${missing[0].brief}`);return}
-        payMode="full";setTimeout(renderPaymentOption,0);
+        payMode="full";setTimeout(renderPaymentOption,0);hideCheckoutQr();
         // Bắt đầu kiểm tra tồn kho chạy ngầm NGAY LÚC NÀY (trước cả khi khách điền form), tận
         // dụng thời gian điền form + quét mã chuyển khoản làm bộ đệm — xem ensureStockPrefetch().
         ensureStockPrefetch();
@@ -2474,6 +2481,22 @@ body{padding-bottom:0}
       document.addEventListener("keydown",esc);
       document.body.appendChild(box);box.querySelector(".qrf-close").focus();
     }
+    /** Mã QR chỉ hiện khi khách đã điền đủ Link Facebook + Tên Facebook + Số điện thoại. */
+    function checkoutContactReady(){return ["facebookLink","facebookName","phone"].every(id=>document.getElementById(id)?.value.trim())}
+    function showCheckoutQr(){
+      const need=document.getElementById("qrNeed");
+      if(!checkoutContactReady()){need.hidden=false;return}
+      need.hidden=true;
+      document.getElementById("checkoutQrBlock").hidden=false;
+      document.getElementById("qrShowBtn").hidden=true;
+      updateCheckoutQr();
+    }
+    function hideCheckoutQr(){
+      const block=document.getElementById("checkoutQrBlock"),btn=document.getElementById("qrShowBtn"),need=document.getElementById("qrNeed");
+      if(block)block.hidden=true;if(btn)btn.hidden=false;if(need)need.hidden=true;
+    }
+    // điền đủ rồi thì tắt dòng báo đỏ
+    ["facebookLink","facebookName","phone"].forEach(id=>document.getElementById(id)?.addEventListener("input",()=>{if(checkoutContactReady())document.getElementById("qrNeed").hidden=true}));
     async function initApp(){
       lucide.createIcons();restoreCheckoutDraft();document.querySelectorAll('input[name="shipping_provider"]').forEach(input=>input.addEventListener("change",()=>{updateDeliveryFields();saveCheckoutDraft();updateCartUI()}));updateDeliveryFields();
       // Khách vào web LẦN ĐẦU (chưa có localStorage) sẽ dùng dữ liệu nhúng sẵn lúc deploy để
