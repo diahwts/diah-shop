@@ -1443,7 +1443,7 @@ body{padding-bottom:0}
       return clause.type==="count" && (!scope || scope.includes("bat ki") || scope.includes("bat ky"));
     }
     function comboDiscount(){
-      const readyProductCount=cart.filter(item=>!item.preorder && item.quantity>0).length;
+      const readyProductCount=cart.filter(item=>!item.preorder).reduce((sum,item)=>sum+Math.max(0,Number(item.quantity)||0),0); // combo 3: đếm tổng số lượng hàng có sẵn (không cần khác nhau)
       const baseDiscount=readyProductCount>=3?10000:0;
       const seen={}, briefs=[];
       cart.filter(item=>!item.preorder).forEach(product=>{
@@ -1824,7 +1824,7 @@ body{padding-bottom:0}
       const isReadyCart=cart.length>0 && cart.every(item=>!item.preorder);
       offer.hidden=!isReadyCart;
       if(!isReadyCart)return;
-      const readyProductCount=cart.filter(item=>!item.preorder && item.quantity>0).length;
+      const readyProductCount=cart.filter(item=>!item.preorder).reduce((sum,item)=>sum+Math.max(0,Number(item.quantity)||0),0); // combo 3: đếm tổng số lượng hàng có sẵn (không cần khác nhau)
       const remaining=Math.max(0,3-readyProductCount);
       const message=remaining===0
         ?"Bạn đẹp được giảm ngay 10.000đ!"
