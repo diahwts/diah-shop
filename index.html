@@ -679,6 +679,7 @@ body{padding-bottom:0}
 .payinfo .pi-r button svg{display:block;width:16px;height:16px}
 .payinfo .pi-nw{white-space:nowrap;flex:none}
 .payinfo .payinfo-hint{width:0;min-width:100%;border-top:1px solid #EDF2F5;padding:10px 0 12px;margin:0;text-align:center;font:600 12px/1.5 var(--f-body);color:var(--ink2)}
+.payinfo-hint b{font-weight:800;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -813,7 +814,7 @@ body{padding-bottom:0}
      <div class="payinfo">
       <div class="payinfo-row" id="checkoutTotalNote"></div>
       <div class="payinfo-row"><span class="pi-l pi-nw">Nội dung CK</span><span class="pi-r"><b id="checkoutCopyValue">Tên Facebook</b><button type="button" onclick="copyCheckoutBankText()" aria-label="Copy nội dung chuyển khoản"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button></span></div>
-      <p class="payinfo-hint">Có thể chụp lại mã QR này, xác nhận đơn trước để giữ đơn rồi chuyển khoản sau ạ.</p>
+      <p class="payinfo-hint">Có thể <b>chụp lại mã QR</b> này, xác nhận đơn trước để giữ đơn rồi <b>chuyển khoản sau</b> ạ.</p>
      </div>
     </div>
    </div>
