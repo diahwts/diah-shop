@@ -666,7 +666,7 @@ body{padding-bottom:0}
 .dgv{position:relative}.dgv::after{bottom:12px;font-size:10px;text-shadow:0 1px 5px rgba(16,29,52,.65);letter-spacing:.06em}
 .rw .tile.im::after,.sgi .tile.im::after,.ci .tile.im::after{bottom:3px;font-size:5px;letter-spacing:0}
 /* Khung thông tin chuyển khoản dưới mã QR */
-.payinfo{width:fit-content;min-width:min(100%,250px);max-width:100%;margin:12px auto 0;background:#fff;border-radius:16px;box-shadow:0 0 0 1px #E3EAEE;padding:2px 14px}
+.payinfo{width:fit-content;min-width:min(100%,280px);max-width:100%;margin:12px auto 0;background:#fff;border-radius:16px;box-shadow:0 0 0 1px #E3EAEE;padding:2px 14px}
 .payinfo-row{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:48px;padding:6px 0}
 .payinfo-row+.payinfo-row{border-top:1px solid #EDF2F5}
 .payinfo .pi-l{font:600 13px/1.35 var(--f-body);color:var(--ink2);text-align:left}
@@ -678,7 +678,7 @@ body{padding-bottom:0}
 .payinfo .pi-r button::after{content:"";position:absolute;inset:-5px}
 .payinfo .pi-r button svg{display:block;width:16px;height:16px}
 .payinfo .pi-nw{white-space:nowrap;flex:none}
-.payinfo-hint{margin:10px 6px 0;text-align:center;font:600 12px/1.5 var(--f-body);color:var(--ink2)}
+.payinfo .payinfo-hint{width:0;min-width:100%;border-top:1px solid #EDF2F5;padding:10px 0 12px;margin:0;text-align:center;font:600 12px/1.5 var(--f-body);color:var(--ink2)}
 </style>
 </head>
 <body>
@@ -813,8 +813,8 @@ body{padding-bottom:0}
      <div class="payinfo">
       <div class="payinfo-row" id="checkoutTotalNote"></div>
       <div class="payinfo-row"><span class="pi-l pi-nw">Nội dung CK</span><span class="pi-r"><b id="checkoutCopyValue">Tên Facebook</b><button type="button" onclick="copyCheckoutBankText()" aria-label="Copy nội dung chuyển khoản"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button></span></div>
+      <p class="payinfo-hint">Có thể chụp lại mã QR này, xác nhận đơn trước để giữ đơn rồi chuyển khoản sau ạ.</p>
      </div>
-     <p class="payinfo-hint">Có thể chụp lại mã QR này, xác nhận đơn trước để giữ đơn rồi chuyển khoản sau ạ.</p>
     </div>
    </div>
    <p class="hint up" style="margin:0 4px 8px">Đơn hàng của bạn sẽ được lưu vào Google Sheet để xử lý. Thông tin của bạn chỉ dùng để giao hàng.</p>
