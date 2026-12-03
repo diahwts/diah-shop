@@ -797,7 +797,7 @@ body{padding-bottom:0}
   <form id="checkoutForm" novalidate>
    <div id="formError" class="error-box" role="alert"></div>
    <div class="f2 w">
-    <div class="fg2"><label for="facebookLink">Link Facebook</label><input id="facebookLink" type="url" placeholder="https://facebook.com/..."></div>
+    <div class="fg2"><label for="facebookLink">Link Facebook *</label><input id="facebookLink" type="url" placeholder="https://facebook.com/..." required></div>
     <div class="fg2"><label for="facebookName">Tên Facebook *</label><input id="facebookName" type="text" required></div>
     <div class="g2">
      <div class="fg2"><label for="phone">Số điện thoại *</label><input id="phone" type="tel" inputmode="tel" required></div>
@@ -2353,6 +2353,7 @@ body{padding-bottom:0}
       const orderItems=cart.filter(item=>checkoutKind==="preorder" ? item.preorder : !item.preorder);
       const fields={facebook_link:facebookLink.value.trim(),facebook_name:facebookName.value.trim(),customer_name:customerName.value.trim(),phone:phone.value.trim(),email:email.value.trim(),address_detail:addressDetail.value.trim(),note:note.value.trim(),shipping_provider:document.querySelector('input[name="shipping_provider"]:checked')?.value || "SPX"};
       if(!orderItems.length){showFormError("Nhóm sản phẩm này không có sản phẩm trong giỏ hàng.");return}
+      if(!fields.facebook_link){showFormError("Vui lòng nhập Link Facebook.");document.getElementById("facebookLink").focus();return}
       if(!fields.facebook_name){showFormError("Vui lòng nhập Tên Facebook.");return}
       if(!fields.phone){showFormError("Vui lòng nhập số điện thoại.");return}
       if(fields.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email)){showFormError("Email chưa đúng định dạng.");return}
