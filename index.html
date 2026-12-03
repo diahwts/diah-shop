@@ -665,6 +665,20 @@ body{padding-bottom:0}
 .pcg-img::after{bottom:8px;font-size:9px}
 .dgv{position:relative}.dgv::after{bottom:12px;font-size:10px;text-shadow:0 1px 5px rgba(16,29,52,.65);letter-spacing:.06em}
 .rw .tile.im::after,.sgi .tile.im::after,.ci .tile.im::after{bottom:3px;font-size:5px;letter-spacing:0}
+/* Khung thông tin chuyển khoản dưới mã QR */
+.payinfo{margin:12px 0 0;background:#fff;border-radius:16px;box-shadow:0 0 0 1px #E3EAEE;padding:2px 14px}
+.payinfo-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:6px 0}
+.payinfo-row+.payinfo-row{border-top:1px solid #EDF2F5}
+.payinfo .pi-l{font:600 13px/1.35 var(--f-body);color:var(--ink2);text-align:left}
+.payinfo .pi-l small{display:block;font-size:11.5px;font-weight:600;color:var(--ink2);opacity:.85}
+.payinfo .pi-amt{font:800 17px/1.2 var(--f-body);color:var(--ink);font-variant-numeric:tabular-nums}
+.payinfo .pi-r{display:flex;align-items:center;gap:6px;min-width:0}
+.payinfo .pi-r b{font:800 14px/1.3 var(--f-body);color:var(--ink);text-align:right;overflow-wrap:anywhere}
+.payinfo .pi-r button{width:34px;height:34px;border-radius:10px;background:#F1F5F7;color:var(--primary);display:flex;align-items:center;justify-content:center;flex:none;position:relative}
+.payinfo .pi-r button::after{content:"";position:absolute;inset:-5px}
+.payinfo .pi-r button svg{display:block;width:16px;height:16px}
+.payinfo .pi-nw{white-space:nowrap;flex:none}
+.payinfo-hint{margin:10px 6px 0;text-align:center;font:600 12px/1.5 var(--f-body);color:var(--ink2)}
 </style>
 </head>
 <body>
@@ -796,9 +810,11 @@ body{padding-bottom:0}
     <div id="paymentOptions"></div>
     <div id="checkoutQrBlock">
      <div class="qrw"><div class="qrbox"><img src="https://lh3.googleusercontent.com/d/1La6YJxvq1zjtW8BUp_sLwKHb958Scxlr" alt="Mã QR chuyển khoản"><button type="button" class="qr-zoom" onclick="openQrZoom(this)" aria-label="Phóng to mã QR"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button></div></div>
-     <p id="checkoutTotalNote" class="bank-total-note"></p>
-     <p class="hint" style="text-align:center;margin:0 4px 10px">Có thể <b>chụp lại mã QR</b> này, xác nhận đơn trước để giữ đơn, rồi <b>chuyển khoản sau</b> ạ.</p>
-     <div class="cprow"><span>Copy nội dung chuyển khoản:</span><b id="checkoutCopyValue">Tên Facebook</b><button type="button" onclick="copyCheckoutBankText()" aria-label="Copy nội dung chuyển khoản"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button></div>
+     <div class="payinfo">
+      <div class="payinfo-row" id="checkoutTotalNote"></div>
+      <div class="payinfo-row"><span class="pi-l pi-nw">Nội dung CK</span><span class="pi-r"><b id="checkoutCopyValue">Tên Facebook</b><button type="button" onclick="copyCheckoutBankText()" aria-label="Copy nội dung chuyển khoản"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button></span></div>
+     </div>
+     <p class="payinfo-hint">Có thể chụp lại mã QR này, xác nhận đơn trước để giữ đơn rồi chuyển khoản sau ạ.</p>
     </div>
    </div>
    <p class="hint up" style="margin:0 4px 8px">Đơn hàng của bạn sẽ được lưu vào Google Sheet để xử lý. Thông tin của bạn chỉ dùng để giao hàng.</p>
@@ -2158,7 +2174,7 @@ body{padding-bottom:0}
     function updateCheckoutQr(){
       const note=document.getElementById("checkoutTotalNote"),copy=document.getElementById("checkoutCopyValue");
       const info=payMode==="deposit" ? depositInfo() : null;
-      if(note) note.innerHTML=info ? `Cọc: <strong>${money(info.deposit)}</strong> <small>trên tổng đơn ${money(info.total)}</small>` : `Tổng cộng: <strong>${money(checkoutTotal())}</strong>`;
+      if(note) note.innerHTML=info ? `<span class="pi-l">Cọc <small>/ tổng đơn ${money(info.total)}</small></span><b class="pi-amt">${money(info.deposit)}</b>` : `<span class="pi-l">Tổng cộng</span><b class="pi-amt">${money(checkoutTotal())}</b>`;
       const name=document.getElementById("facebookName")?.value.trim();
       if(copy) copy.textContent=name || "Tên Facebook";
     }
