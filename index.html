@@ -515,6 +515,13 @@ label.chk2 a{color:var(--primary);font-weight:700}
 .ddots{display:flex;justify-content:center;gap:6px;margin-top:8px}.ddots .dot{width:6px;height:6px;border-radius:99px;background:rgba(30,47,56,.18);transition:.2s;padding:0}.ddots .dot.active{width:18px;background:var(--primary)}
 #variantChips.need-pick{animation:needPick .9s ease}@keyframes needPick{30%{box-shadow:0 0 0 3px rgba(96,125,139,.4);border-radius:18px}}
 .vr2 s.was{color:var(--ink2);font-weight:600;font-size:12px}
+.vr2 .off{display:inline-block;font:800 11px/1 var(--f-body);padding:3px 7px;border-radius:20px;background:var(--danger);color:var(--danger-t);vertical-align:1px}
+/* Ô sale (Banner Brief có dòng "Đang sale…"): phẳng, tiêu đề chữ hoa + dòng phụ nhỏ. Không bóng, không gradient. Chỉ light (thẻ trang chi tiết luôn nền sáng). */
+.sale{display:flex;gap:8px;align-items:center;padding:12px 14px;border-radius:18px;background:var(--butter);color:var(--butter-t)}
+.sale>.i{flex:none;width:20px;height:20px;stroke:#E07B00;stroke-width:2.3;fill:none}
+.sale .st{flex:1;min-width:0;overflow-wrap:anywhere}
+.sale .big{font:800 12px/1.35 var(--f-body);letter-spacing:.06em;text-transform:uppercase}
+.sale .when{font-weight:600;font-size:11.5px;line-height:1.4;margin-top:3px;opacity:.85}
 .acc>div{display:none}.acc.open>div{display:block}
 .acc .ac .kvl{line-height:1.7}.acc .ac h4{margin-top:12px}
 .cart-note{color:var(--ink2);font-style:italic}
@@ -1338,7 +1345,8 @@ body{padding-bottom:0}
       plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',ok:'<path d="m5 12 5 5 9-10"/>',
       trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',gift:'<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M12 9v11M4 13h16M12 9c-3 0-4-4-1.5-4S12 9 12 9zm0 0c3 0 4-4 1.5-4S12 9 12 9z"/>',
       spark:'<path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>',clock:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',truck:'<path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="17" r="1.6"/><circle cx="17" cy="17" r="1.6"/>',
-      card:'<rect x="3" y="6" width="18" height="12" rx="3"/><path d="M3 10h18"/>',link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',edit:'<path d="M4 20h4l10-10-4-4L4 16z"/>'
+      card:'<rect x="3" y="6" width="18" height="12" rx="3"/><path d="M3 10h18"/>',link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',edit:'<path d="M4 20h4l10-10-4-4L4 16z"/>',
+      tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/>'
     };
     function ic(name){return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+ICONS[name]+'</svg>'}
     const GROUP_PALETTE=["sky","mint","lilac","butter","orange","green"];
@@ -1382,12 +1390,42 @@ body{padding-bottom:0}
       const link=event.target.closest("[data-a]");
       if(link){const product=products.find(p=>p.group===link.dataset.g && p.album===link.dataset.a && p.stock>0)||products.find(p=>p.group===link.dataset.g && p.album===link.dataset.a);if(product)openProduct(product)}
     });
+    /* Sale / Giảm giá trong Banner Brief (app staff ghi, xem ref/PROMPT-customer-app.md). Brief CHỈ để hiển thị:
+       tiền khách trả luôn là ô Giá (v.price), không lấy giá từ Brief, không dùng cột Giá gốc.
+         "Đang sale …"                            → tiêu đề ô vàng .sale (tối đa 1 dòng)
+         "Tên phân loại: giá cũ -> giá mới (…)"   → gạch giá cũ ở đúng dòng phân loại khi giá cũ > ô Giá; KHÔNG in ra chữ
+         dòng khác                                → chữ nhỏ (dưới tiêu đề, hoặc trong ô "Ưu đãi" như trước khi không có tiêu đề) */
+    const SALE_RE=/^(.+?)\s*:\s*([\d.,]+)\s*(?:đ|₫|vnd)?\s*(?:->|→|=>)\s*([\d.,]+)\s*(?:đ|₫|vnd)?\s*(?:\((.*)\))?\s*$/i;
+    function parseSaleBrief(raw, variants){
+      const out={headline:"",strike:{},rest:[]};
+      (Array.isArray(raw)?raw:parseBannerTexts(raw)).forEach(line=>{
+        if(/^đang sale\b/i.test(line)){if(!out.headline)out.headline=line;return}
+        const m=SALE_RE.exec(line);
+        if(m){
+          const key=normalizeText(m[1]);
+          const v=variants.find(x=>normalizeText(x.specificationName||x.specification)===key);
+          const old=Number(m[2].replace(/[^\d]/g,""))||0;
+          if(v && old>v.price) out.strike[v.id]=old;
+          return;
+        }
+        addUnique(out.rest,line);
+      });
+      return out;
+    }
+    /** Brief của cả album (mọi dòng phân loại thường cùng nội dung) → gộp dòng không trùng rồi phân loại. */
+    function albumSaleBrief(variants){
+      const lines=[];
+      variants.forEach(v=>parseBannerTexts(v.bannerBrief).forEach(line=>addUnique(lines,line)));
+      return parseSaleBrief(lines,variants);
+    }
     function renderDetailPromotions(product){
       const banner=document.getElementById("detailPromoBanner");
       const variants=products.filter(candidate=>candidate.group===product.group && candidate.album===product.album);
       // Chỉ hiện đúng nội dung cột Banner Brief của chính sản phẩm (các phân loại cùng album) — không tự thêm ưu đãi chung.
-      const list=[...new Set(variants.flatMap(item=>parseBannerTexts(item.bannerBrief)).map(brief=>promotionText(brief,variants)).filter(Boolean))];
-      banner.innerHTML=list.length ? `<div class="cl l" style="margin-top:16px">${promotionMarkup(list)}</div>` : "";
+      const sale=albumSaleBrief(variants);
+      const list=[...new Set(sale.rest.map(brief=>promotionText(brief,variants)).filter(Boolean))];
+      if(sale.headline) banner.innerHTML=`<div class="sale" style="margin-top:16px">${ic("tag")}<div class="st"><div class="big">${escapeHTML(sale.headline)}</div>${list.map(text=>`<div class="when">${escapeHTML(text)}</div>`).join("")}</div></div>`;
+      else banner.innerHTML=list.length ? `<div class="cl l" style="margin-top:16px">${promotionMarkup(list)}</div>` : "";
     }
     // Bản JS tương đương parseComboClauses_/evaluateComboClause_ bên Code.gs (xem chú thích ở
     // đó) — dùng để xem trước số tiền giảm ngay trên giỏ hàng, TRƯỚC khi khách bấm đặt hàng.
@@ -1752,13 +1790,13 @@ body{padding-bottom:0}
       document.getElementById("detailTitle").textContent=item.album;
       document.getElementById("detailMeta").innerHTML=ic(item.preorder?"clock":"truck")+`<span id="shippingStatus">${item.preorder?"Pre-order":"Có sẵn · Ship trong ngày"}</span>`;
       const grouped=new Map(); variants.forEach(v=>{const key=v.specification || "Phân loại";if(!grouped.has(key))grouped.set(key,[]);grouped.get(key).push(v)});
-      const multi=grouped.size>1;
+      const multi=grouped.size>1, strike=albumSaleBrief(variants).strike;
       let html="";
       grouped.forEach((list,spec)=>{
         if(multi) html+=`<div class="eyebrow" style="margin:12px 0 8px">${escapeHTML(spec)}</div>`;
         html+=list.map(v=>{
           const q=detailQtys[v.id]||0, on=v.stock>0, name=escapeHTML(v.specificationName || v.id);
-          const old=v.originalPrice>v.price?` <s class="was">${money(v.originalPrice)}</s>`:"";
+          const was=strike[v.id], old=was?` <s class="was">${money(was)}</s> <span class="off">-${Math.round((was-v.price)/was*100)}%</span>`:"";
           const bn=bundleNote(v);
           return `<div class="vr vr2${q>0?" sel":""}"${on?"":' aria-disabled="true"'}><div class="tx"><h3>${name}</h3>${bn?`<small class="cart-note">Chú thích: ${escapeHTML(bn)}</small>`:""}<small>${on?`<b>${money(v.price)}</b>${old} · Còn ${v.stock}`:`Hết hàng · ${money(v.price)}`}</small></div>${on?`<div class="stepper" role="group" aria-label="Số lượng ${name}"><button type="button" data-vq="${escapeHTML(v.id)}" data-d="-1" aria-label="Giảm" ${q?"":"disabled"}>${ic("minus")}</button><span>${q}</span><button type="button" data-vq="${escapeHTML(v.id)}" data-d="1" aria-label="Tăng" ${q>=v.stock?"disabled":""}>${ic("plus")}</button></div>`:""}</div>`;
         }).join("");
