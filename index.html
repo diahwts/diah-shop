@@ -1575,7 +1575,7 @@ body{padding-bottom:0}
       const defs=[["all","Tất cả"],["available","Có sẵn"],["preorder","Pre-order"],["newest","Mới về"]];
       return `<div id="catalogFilters" class="f1" role="group" aria-label="Lọc sản phẩm theo loại">`+defs.map(([id,label])=>{
         const on=selectedCatalogFilter===id;
-        return `<button type="button" data-f="${id}" aria-pressed="${on}" class="${on?"on":""}">${label}<em>${groupAlbums(filterVariants(id)).filter(v=>v.some(i=>i.stock>0)).length}</em></button>`;
+        return `<button type="button" data-f="${id}" aria-pressed="${on}" class="${on?"on":""}">${label}${id==="newest"?"":`<em>${groupAlbums(filterVariants(id)).filter(v=>v.some(i=>i.stock>0)).length}</em>`}</button>`;
       }).join("")+`</div>`+
       `<div class="fk" role="group" aria-label="Lọc theo loại sản phẩm">`+(selectedCatalogFilter!=="all"||selectedKindFilter?`<button type="button" class="fk-clear" data-clear aria-label="Bỏ lọc, xem tất cả"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span class="fk-clear-t">Bỏ lọc</span></button>`:"")+[["album","Album & Merch"],["card","Card"]].map(([id,label])=>{
         const on=selectedKindFilter===id;
