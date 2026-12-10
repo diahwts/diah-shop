@@ -1059,6 +1059,42 @@ body{padding-bottom:0}
       }catch(error){ return false; }
     }
 
+    // Hộp gửi lại đơn: đơn mà lúc đặt không nhận được phản hồi từ server. Lưu ĐƠN (không lưu khoá bí mật),
+    // thử lại ngầm mỗi 30 giây khi trang đang mở + mỗi lần mở web, tới khi server xác nhận đã lưu. Giữ tối đa 7 ngày.
+    const ORDER_OUTBOX_KEY="diah.orderOutbox";
+    let outboxTimer=null, outboxBusy=false;
+    function readOutbox_(){try{const list=JSON.parse(localStorage.getItem(ORDER_OUTBOX_KEY)||"[]");return Array.isArray(list)?list.filter(x=>x&&x.order&&Date.now()-x.firstAt<7*24*3600*1000):[]}catch(error){return[]}}
+    function writeOutbox_(list){try{list.length?localStorage.setItem(ORDER_OUTBOX_KEY,JSON.stringify(list)):localStorage.removeItem(ORDER_OUTBOX_KEY)}catch(error){}}
+    function queueOrderResend_(order){
+      const list=readOutbox_().filter(x=>x.order.order_id!==order.order_id);
+      list.push({order,firstAt:Date.now(),tries:0});writeOutbox_(list);
+      scheduleOutbox_(15000);
+    }
+    function scheduleOutbox_(delay){clearTimeout(outboxTimer);if(readOutbox_().length)outboxTimer=setTimeout(drainOutbox_,delay)}
+    /** Đơn đã có trong Sheet → bỏ khỏi hộp; chưa có → gửi lại với resent:true. Lỗi mạng → để lần sau. */
+    async function drainOutbox_(){
+      if(outboxBusy)return;outboxBusy=true;
+      try{
+        for(const entry of readOutbox_()){
+          const tempId=entry.order.order_id;
+          let realId=await checkOrderAlreadySaved_(tempId,entry.order.phone);
+          if(!realId){
+            try{
+              const response=await fetchWithTimeout(APPS_SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"createOrder",key:APP_SECRET,order:{...entry.order,resent:true}})},45000);
+              const res=await response.json();
+              if(res && res.ok) realId=res.order_id||tempId;
+              else if(res && res.ok===false && /Order has no items|Missing Facebook name|Invalid order item|không còn tồn tại/i.test(res.error||"")) realId="__drop";
+            }catch(error){/* mạng / server vẫn lỗi → thử lần sau */}
+          }
+          const list=readOutbox_();
+          if(realId){
+            writeOutbox_(list.filter(x=>x.order.order_id!==tempId));
+            if(realId!=="__drop" && lastOrder && lastOrder.order_id===tempId){lastOrder.order_id=realId;confirmOrderId.textContent=realId}
+          }else writeOutbox_(list.map(x=>x.order.order_id===tempId?{...x,tries:(x.tries||0)+1}:x));
+        }
+      }finally{outboxBusy=false;scheduleOutbox_(30000)}
+    }
+
     const money = value => new Intl.NumberFormat("vi-VN",{style:"currency",currency:"VND",maximumFractionDigits:0}).format(value || 0);
     const subtotal = () => cart.reduce((sum,item)=>sum + item.price * item.quantity,0);
     const shippingFee = () => {
@@ -2475,7 +2511,10 @@ body{padding-bottom:0}
         // có thể CŨNG mất kết nối y hệt, khiến khách bị báo lỗi oan dù đơn đã nằm trong Sheet).
         // Vẫn gọi ngầm (không chặn, không await) để log/đối soát về sau nếu cần, nhưng KHÔNG
         // dùng kết quả của nó để quyết định thành/bại nữa.
-        checkOrderAlreadySaved_(orderId,fields.phone).then(id=>{if(id && lastOrder && lastOrder.order_id===orderId){lastOrder.order_id=id;confirmOrderId.textContent=id}}).catch(()=>{});
+        // v34: KHÔNG còn "tin 99%" rồi bỏ đó — đưa đơn vào hộp gửi lại (localStorage). Trang tự kiểm tra
+        // "đã lưu chưa" và gửi lại ngầm (cùng mã tạm → server không tạo trùng) tới khi server xác nhận,
+        // kể cả khi khách mở lại web lần sau. Khách vẫn thấy màn hình đặt thành công như cũ.
+        queueOrderResend_({...order,items:orderItems.map(i=>({id:i.id,quantity:i.quantity}))});
         result={ok:true,order_id:orderId,combo_discount:groupDiscount};
       }
       if(!result.ok){
@@ -2555,6 +2594,7 @@ body{padding-bottom:0}
       const restored=restoreCachedProducts() || restoreEmbeddedSnapshot();
       if(!restored){setSyncState("loading");renderCategories();renderProducts();}
       openLookupLinkOnce();
+      scheduleOutbox_(8000); // còn đơn chưa được server xác nhận từ lần trước → gửi lại ngầm
       await loadProducts(false,new URLSearchParams(location.search).has("nocache"));
       setInterval(()=>loadProducts(false),300000);
     }

@@ -24,9 +24,31 @@ function extractConst(html, name) {
   return match[1];
 }
 
+// Apps Script đôi khi treo vài phút (10/12/2026: fetch chờ 5 phút rồi "fetch failed") → mỗi lần chờ tối đa 60 giây,
+// thử 3 lần cách nhau 1 phút. Vẫn hỏng thì GIỮ snapshot cũ và kết thúc êm (cảnh báo, không email lỗi) —
+// lần chạy 2 tiếng sau tự cập nhật.
+const FETCH_TIMEOUT_MS = 60000;
+const ATTEMPTS = 3;
+const RETRY_DELAY_MS = 60000;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function fetchProductsWithRetry(appsScriptUrl) {
+  let lastError;
+  for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
+    try {
+      return await fetchProducts(appsScriptUrl);
+    } catch (error) {
+      lastError = error;
+      console.log(`Lần ${attempt}/${ATTEMPTS} lỗi: ${error.message}`);
+      if (attempt < ATTEMPTS) await sleep(RETRY_DELAY_MS);
+    }
+  }
+  throw lastError;
+}
+
 async function fetchProducts(appsScriptUrl) {
   const url = `${appsScriptUrl}?action=products&ts=${Date.now()}`;
-  const response = await fetch(url, { cache: "no-store" });
+  const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
   if (!response.ok) {
     throw new Error(`Gọi API thất bại: HTTP ${response.status}`);
   }
@@ -55,7 +77,14 @@ async function main() {
     throw new Error("Không tìm thấy marker SNAPSHOT-PRODUCTS-START/END trong index.html");
   }
 
-  const { products, promotions } = await fetchProducts(appsScriptUrl);
+  let data;
+  try {
+    data = await fetchProductsWithRetry(appsScriptUrl);
+  } catch (error) {
+    console.log(`::warning::Không lấy được sản phẩm sau ${ATTEMPTS} lần (${error.message}) — giữ snapshot cũ, lần chạy sau sẽ cập nhật.`);
+    return;
+  }
+  const { products, promotions } = data;
   const snapshot = {
     products,
     promotions,
