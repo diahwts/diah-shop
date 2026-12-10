@@ -1322,8 +1322,12 @@ body{padding-bottom:0}
       else if(state==="error"){
         // Khi vẫn còn lượt tự động thử lại (autoRetryTimer đang chờ chạy), báo cho khách biết
         // trang đang TỰ nó thử lại chứ không phải đứng yên chờ khách bấm nút.
-        status.textContent = autoRetryTimer ? "Không thể tải sản phẩm — đang tự thử lại…" : "Không thể tải sản phẩm";
-        time.textContent = products.length ? "Đang hiển thị dữ liệu gần nhất" : (autoRetryTimer ? "" : "Hãy bấm làm mới dữ liệu");
+        // Vẫn có sản phẩm (bộ nhớ tạm / snapshot nhúng sẵn) → khách vẫn xem & đặt được: báo nhẹ, không báo "lỗi".
+        if(products.length){status.textContent="Đang hiển thị sản phẩm gần nhất";time.textContent="đang cập nhật…";}
+        else{
+          status.textContent = autoRetryTimer ? "Không thể tải sản phẩm — đang tự thử lại…" : "Không thể tải sản phẩm";
+          time.textContent = autoRetryTimer ? "" : "Hãy bấm làm mới dữ liệu";
+        }
       }
       else {status.textContent="Sản phẩm đã cập nhật";time.textContent=lastSync ? `Lúc ${lastSync.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})}` : "";}
     }
