@@ -821,7 +821,7 @@ body{padding-bottom:0}
     <div class="fg2"><label for="facebookName">Tên Facebook *</label><input id="facebookName" type="text" required></div>
     <div class="g2">
      <div class="fg2"><label for="phone">Số điện thoại *</label><input id="phone" type="tel" inputmode="tel" required></div>
-     <div class="fg2"><label for="email">Email <span class="opt-t">(không bắt buộc)</span></label><input id="email" type="email" autocomplete="email"></div>
+     <div class="fg2"><label for="email">Email <span class="opt-t" id="emailOpt">(không bắt buộc)</span></label><input id="email" type="email" autocomplete="email"></div>
     </div>
    </div>
    <div class="f2 w"><label class="shp2 payment-choice"><input type="radio" name="shipping_provider" value="SPX" checked><span>Ship SPX nhận hàng sau 1-4 ngày <small class="field-hint">Phí ship: ~14.000–19.000đ cho đơn 1kg (+5.000đ/kg tiếp theo, đơn trên 3.000.000đ SPX phụ thu 25.000đ hàng giá trị cao).</small></span></label>
@@ -2256,7 +2256,9 @@ body{padding-bottom:0}
       const total=items.reduce((sum,item)=>sum+Number(item.price||0)*item.quantity,0)-(checkoutKind==="ready" ? comboDiscount() : 0);
       return any && deposit<total ? {deposit:Math.max(0,deposit),total,due:[...dues].join(" / ")} : null;
     }
-    function renderPaymentOption(){
+    /** Đơn Pre-order bắt buộc email (shop gửi email báo cân khi hàng về); đơn có sẵn không bắt buộc. */
+    function updateEmailRequirement(){const t=document.getElementById("emailOpt");if(t)t.textContent=checkoutKind==="preorder"?"(bắt buộc với đơn Pre-order · shop gửi báo cân khi hàng về)":"(không bắt buộc)"}
+    function renderPaymentOption(){updateEmailRequirement();
       const card=document.getElementById("paymentOptions");if(!card)return;
       const info=depositInfo();
       if(!info||payMode!=="deposit")payMode="full";
@@ -2447,6 +2449,7 @@ body{padding-bottom:0}
       if(!fields.facebook_link){showFormError("Vui lòng nhập Link Facebook.");document.getElementById("facebookLink").focus();return}
       if(!fields.facebook_name){showFormError("Vui lòng nhập Tên Facebook.");return}
       if(!fields.phone){showFormError("Vui lòng nhập số điện thoại.");return}
+      if(checkoutKind==="preorder" && !fields.email){showFormError("Đơn Pre-order cần Email để shop gửi báo cân khi hàng về.");document.getElementById("email").focus();return}
       if(fields.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email)){showFormError("Email chưa đúng định dạng.");return}
       // Bước khoá: khách phải bấm "Hiển thị QR thanh toán" (xem mã QR + nội dung CK) trước khi đặt
       if(document.getElementById("checkoutQrBlock").hidden){
