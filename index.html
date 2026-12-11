@@ -836,6 +836,7 @@ body{padding-bottom:0}
     <div id="paymentOptions"></div>
     <button type="button" class="qr-show" id="qrShowBtn" onclick="showCheckoutQr()">Hiển thị QR thanh toán</button>
     <p class="qr-need" id="qrNeed" role="alert" hidden>Vui lòng điền đủ Link Facebook, Tên Facebook và Số điện thoại để hiển thị mã QR.</p>
+    <p class="qr-need" id="qrRequired" role="alert" hidden>Vui lòng bấm “Hiển thị QR thanh toán” để xem mã QR và nội dung chuyển khoản trước khi đặt hàng.</p>
     <div id="checkoutQrBlock" hidden>
      <div class="qrw"><div class="qrbox"><img src="https://lh3.googleusercontent.com/d/1La6YJxvq1zjtW8BUp_sLwKHb958Scxlr" alt="Mã QR chuyển khoản"><button type="button" class="qr-zoom" onclick="openQrZoom(this)" aria-label="Phóng to mã QR"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button></div></div>
      <div class="payinfo">
@@ -2447,6 +2448,11 @@ body{padding-bottom:0}
       if(!fields.facebook_name){showFormError("Vui lòng nhập Tên Facebook.");return}
       if(!fields.phone){showFormError("Vui lòng nhập số điện thoại.");return}
       if(fields.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email)){showFormError("Email chưa đúng định dạng.");return}
+      // Bước khoá: khách phải bấm "Hiển thị QR thanh toán" (xem mã QR + nội dung CK) trước khi đặt
+      if(document.getElementById("checkoutQrBlock").hidden){
+        const req=document.getElementById("qrRequired"),btn=document.getElementById("qrShowBtn");
+        req.hidden=false;btn.scrollIntoView({behavior:"smooth",block:"center"});btn.focus({preventScroll:true});return;
+      }
       const missing=missingBundleRequirements();
       if(missing.length){showNoteModal("Chưa đủ điều kiện thanh toán",`Chú thích: ${missing[0].brief}`);return}
       if(!paymentConfirmed){
@@ -2580,7 +2586,7 @@ body{padding-bottom:0}
     function showCheckoutQr(){
       const need=document.getElementById("qrNeed");
       if(!checkoutContactReady()){need.hidden=false;return}
-      need.hidden=true;
+      need.hidden=true;document.getElementById("qrRequired").hidden=true;
       document.getElementById("checkoutQrBlock").hidden=false;
       document.getElementById("qrShowBtn").hidden=true;
       updateCheckoutQr();
@@ -2588,6 +2594,7 @@ body{padding-bottom:0}
     function hideCheckoutQr(){
       const block=document.getElementById("checkoutQrBlock"),btn=document.getElementById("qrShowBtn"),need=document.getElementById("qrNeed");
       if(block)block.hidden=true;if(btn)btn.hidden=false;if(need)need.hidden=true;
+      const req=document.getElementById("qrRequired");if(req)req.hidden=true;
     }
     // điền đủ rồi thì tắt dòng báo đỏ
     ["facebookLink","facebookName","phone"].forEach(id=>document.getElementById(id)?.addEventListener("input",()=>{if(checkoutContactReady())document.getElementById("qrNeed").hidden=true}));
