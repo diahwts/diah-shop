@@ -881,8 +881,8 @@ html.lay-desk #P1 .cta:not(:disabled){transition:background .15s,transform .1s}
 /* Công tắc giao diện (chỉ hiện từ 600px, không hiện trên điện thoại) */
 .layt{display:none}
 html.lay-sw .layt{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:12px;font:600 13px var(--f-body);color:#5F7480}
-.layt span{margin-right:4px}
 .layt button{min-height:44px;padding:0 14px;border:0;border-radius:999px;background:none;color:inherit;font:700 13px var(--f-body);cursor:pointer}
+.layt button svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 .layt button[aria-pressed=true]{background:#DCE8EE;color:#1E2F38}
 html.lay-desk #P1 .foot{grid-template-areas:"brand sup soc" "copy copy copy" "lay lay lay"}
 html.lay-desk #P1 .foot .layt{grid-area:lay}
@@ -967,7 +967,7 @@ html.lay-desk body .tabbar #navCart::before{inset:-3px}
    <a class="press" href="https://shopee.vn/diah.wts" target="_blank" rel="noopener noreferrer"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>Shopee</a>
   </div>
   <div class="fcopy">© 2026 Diah.wts</div>
-  <div class="layt" role="group" aria-label="Giao diện"><span>Giao diện:</span><button type="button" data-lay="phone" aria-pressed="false">Điện thoại</button><button type="button" data-lay="desk" aria-pressed="false">Máy tính</button></div>
+  <div class="layt" role="group" aria-label="Giao diện"><button type="button" data-lay="phone" aria-pressed="false" aria-label="Điện thoại" title="Điện thoại"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/></svg></button><button type="button" data-lay="desk" aria-pressed="false" aria-label="Máy tính" title="Máy tính"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="10" rx="2"/><path d="M3 19h18"/></svg></button></div>
  </footer>
 </section>
 
