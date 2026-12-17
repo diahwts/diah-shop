@@ -2,6 +2,36 @@
 <html lang="vi"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <script>
+  /* Giao diện Điện thoại / Máy tính: chạy sớm để không bị nháy. Đoạn này chép giống hệt trong index, faq, van-chuyen-doi-tra, bao-mat.
+     lay-desk / lay-phone = giao diện đang dùng · lay-sw = màn từ 600px (hiện công tắc, khung điện thoại trên iPad rộng 640px). */
+  (function(){
+    var KEY="diah-layout-v1",root=document.documentElement,mem=null,blocked=false;
+    function read(){if(blocked)return mem;try{var v=localStorage.getItem(KEY);return v==="phone"||v==="desk"?v:null}catch(e){return mem}}
+    function wide(px){return window.matchMedia("(min-width:"+px+"px)").matches}
+    function apply(){
+      // cạnh ngắn của máy < 600px = điện thoại thật (kể cả khi xoay ngang): luôn giao diện điện thoại, không công tắc
+      var sw=wide(600)&&Math.min(screen.width,screen.height)>=600;
+      var lay=sw?(read()||(wide(900)?"desk":"phone")):"phone";
+      root.classList.toggle("lay-desk",lay==="desk");
+      root.classList.toggle("lay-phone",lay==="phone");
+      root.classList.toggle("lay-sw",sw);
+      document.querySelectorAll("[data-lay]").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.lay===lay))});
+    }
+    apply();
+    document.addEventListener("DOMContentLoaded",apply);
+    window.addEventListener("resize",apply);
+    window.addEventListener("pageshow",apply);
+    window.addEventListener("storage",apply);
+    document.addEventListener("click",function(e){
+      var b=e.target.closest&&e.target.closest("[data-lay]");if(!b)return;
+      var top=b.getBoundingClientRect().top;
+      mem=b.dataset.lay;try{localStorage.setItem(KEY,mem);blocked=false}catch(err){blocked=true}
+      apply();
+      window.scrollBy(0,b.getBoundingClientRect().top-top); // giữ công tắc đứng yên dưới ngón tay
+    });
+  })();
+  </script>
   <title>Chính sách Bảo mật - Diah.wts Shop</title>
   <meta property="og:title" content="Chính sách Bảo mật - Diah.wts Shop">
   <meta property="og:description" content="Chính sách Bảo mật & Bảo vệ Dữ liệu Cá nhân của Diah.wts Shop.">
@@ -67,7 +97,40 @@
     ul{margin:8px 0 10px}ul:last-child{margin-bottom:0}
     ul>li{margin:0 0 8px}ul>li:last-child{margin-bottom:0}
     .doc-list{gap:10px}
-  </style>
+  /* cỡ chữ đồng nhất trong mọi bubble */
+.doc-card,.doc-highlight,.answer,.contact-footer,.flow-path,.flow-steps li,.doc-card p,.doc-card li,.doc-card td,.doc-card th,.doc-highlight p,.doc-highlight li,.answer p,.answer li{font-size:13px!important;line-height:1.65!important}
+.doc-card span:not(.ico),.doc-card h3,.doc-card h4,.doc-card strong,.doc-highlight span:not(.ico),.doc-highlight h3,.doc-highlight h4,.doc-highlight strong,.contact-footer span,.contact-footer strong,.answer span,.answer strong,.flow-path span,.flow-path strong,.flow-steps li span{font-size:inherit!important}
+.doc-item,.contact-footer p{font-size:13px!important;line-height:1.65!important}
+.doc-item,.doc-item span,.doc-item strong,.doc-item a,.doc-item .muted,.contact-footer p,.contact-footer a{font-size:inherit!important}
+/* ===== DESKTOP (html.lay-desk) ===== */
+html.lay-desk .app-shell{max-width:880px!important;border-inline:0!important;box-shadow:none}
+html.lay-desk,html.lay-desk body{background:#fff!important}
+html.lay-desk .page-head{max-width:880px;margin:0 auto;padding:22px 24px!important}
+html.lay-desk .page-head h1{font-size:26px!important}
+html.lay-desk .back-btn{flex-basis:44px!important;width:44px!important;height:44px!important}
+html.lay-desk .section-pad{padding:8px 24px 40px!important}
+html.lay-desk .doc-subtitle{font-size:14px!important}
+html.lay-desk .doc-title{font-size:17px!important;grid-template-columns:30px minmax(0,1fr)!important;margin-bottom:12px!important}
+html.lay-desk .doc-title .ico{font-size:19px!important}
+html.lay-desk .doc-card,html.lay-desk .doc-highlight{font-size:15px!important;padding:18px 22px!important;line-height:1.7!important}
+html.lay-desk .flow-path{font-size:14px!important;padding:14px!important}
+html.lay-desk .doc-section{margin-bottom:26px!important}
+html.lay-desk .doc-card,html.lay-desk .doc-highlight,html.lay-desk .answer,html.lay-desk .contact-footer,html.lay-desk .flow-path,html.lay-desk .flow-steps li,html.lay-desk .doc-card p,html.lay-desk .doc-card li,html.lay-desk .doc-card td,html.lay-desk .doc-card th,html.lay-desk .doc-highlight p,html.lay-desk .doc-highlight li,html.lay-desk .answer p,html.lay-desk .answer li{font-size:15px!important;line-height:1.7!important}
+html.lay-desk .doc-item,html.lay-desk .contact-footer p{font-size:15px!important;line-height:1.7!important}
+html.lay-desk table{font-size:14px!important}
+html.lay-desk summary.doc-title{grid-template-columns:minmax(0,1fr)!important;padding:14px 36px 14px 0!important;font-size:16px!important;margin:0!important}
+html.lay-desk summary.doc-title::after{right:4px!important;top:12px!important;font-size:18px!important}
+@media (min-width:600px) and (max-width:899px),(min-width:900px) and (pointer:coarse){html.lay-phone.lay-sw .app-shell{max-width:640px}}
+/* Công tắc giao diện (chỉ hiện từ 600px, không hiện trên điện thoại) */
+.layt{display:none}
+html.lay-sw .layt{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:12px;font:600 13px "Nunito",system-ui,sans-serif;color:#5F7480}
+.layt span{margin-right:4px}
+.layt button{min-height:44px;padding:0 14px;border:0;border-radius:999px;background:none;color:inherit;font:700 13px "Nunito",system-ui,sans-serif;cursor:pointer}
+.layt button[aria-pressed=true]{background:#DCE8EE;color:#1E2F38}
+html.lay-sw .layt{margin:0;padding:0 18px 24px}
+html.lay-sw .back-btn{position:relative}html.lay-sw .back-btn::after{content:"";position:absolute;inset:-5px}
+html.lay-sw summary.doc-title{min-height:44px;align-content:center}
+</style>
 </head>
 <body>
   <div class="app-shell">
@@ -273,6 +336,7 @@
 
       <div class="contact-footer">📩&nbsp;<span>Mọi thắc mắc về dữ liệu cá nhân: <strong>Diah.notice@gmail.com</strong></span></div>
     </div>
+  <div class="layt" role="group" aria-label="Giao diện"><span>Giao diện:</span><button type="button" data-lay="phone" aria-pressed="false">Điện thoại</button><button type="button" data-lay="desk" aria-pressed="false">Máy tính</button></div>
   </div>
   <script>lucide.createIcons();</script>
 </body>

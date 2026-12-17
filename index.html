@@ -3,6 +3,36 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="referrer" content="no-referrer">
+  <script>
+  /* Giao diện Điện thoại / Máy tính: chạy sớm để không bị nháy. Đoạn này chép giống hệt trong index, faq, van-chuyen-doi-tra, bao-mat.
+     lay-desk / lay-phone = giao diện đang dùng · lay-sw = màn từ 600px (hiện công tắc, khung điện thoại trên iPad rộng 640px). */
+  (function(){
+    var KEY="diah-layout-v1",root=document.documentElement,mem=null,blocked=false;
+    function read(){if(blocked)return mem;try{var v=localStorage.getItem(KEY);return v==="phone"||v==="desk"?v:null}catch(e){return mem}}
+    function wide(px){return window.matchMedia("(min-width:"+px+"px)").matches}
+    function apply(){
+      // cạnh ngắn của máy < 600px = điện thoại thật (kể cả khi xoay ngang): luôn giao diện điện thoại, không công tắc
+      var sw=wide(600)&&Math.min(screen.width,screen.height)>=600;
+      var lay=sw?(read()||(wide(900)?"desk":"phone")):"phone";
+      root.classList.toggle("lay-desk",lay==="desk");
+      root.classList.toggle("lay-phone",lay==="phone");
+      root.classList.toggle("lay-sw",sw);
+      document.querySelectorAll("[data-lay]").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.lay===lay))});
+    }
+    apply();
+    document.addEventListener("DOMContentLoaded",apply);
+    window.addEventListener("resize",apply);
+    window.addEventListener("pageshow",apply);
+    window.addEventListener("storage",apply);
+    document.addEventListener("click",function(e){
+      var b=e.target.closest&&e.target.closest("[data-lay]");if(!b)return;
+      var top=b.getBoundingClientRect().top;
+      mem=b.dataset.lay;try{localStorage.setItem(KEY,mem);blocked=false}catch(err){blocked=true}
+      apply();
+      window.scrollBy(0,b.getBoundingClientRect().top-top); // giữ công tắc đứng yên dưới ngón tay
+    });
+  })();
+  </script>
   <!-- v19: ĐÃ BỎ 3 thẻ <meta http-equiv="Cache-Control/Pragma/Expires"> từng ép trình duyệt
        KHÔNG BAO GIỜ cache file HTML này — vô tình bắt khách phải tải lại toàn bộ trang (~200KB,
        kể cả snapshot sản phẩm nhúng sẵn) MỌI LẦN vào web, kể cả vào lại ngay sau vài giây. Trên
@@ -88,6 +118,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;str
 .round,.cb{position:relative;width:44px;height:44px;border-radius:50%;background:var(--sky);color:var(--sky-t);display:grid;place-items:center;flex:none}
 .cta{height:52px;border-radius:999px;color:#fff;font:700 15px var(--f-head);width:100%;background:linear-gradient(90deg,#455A64,#607D8B);box-shadow:0 8px 20px rgba(30,47,56,.2);transition:transform .1s ease-out,filter .18s}
 .cta:active{transform:scale(.97)}.cta:disabled{background:#B9CFDA;box-shadow:none}
+.ck-l,.ck-r,.dt-l,.dt-r,.dt-l2{display:contents}
 .cta2{height:48px;border-radius:999px;background:var(--sky);color:var(--sky-t);font:700 14px var(--f-head);width:100%;transition:transform .1s}.cta2:active{transform:scale(.97)}
 .lnk{color:var(--primary);text-decoration:underline;font:700 13px var(--f-body);height:44px;display:inline-flex;align-items:center}
 .ghost{position:relative;height:36px;padding:0 14px;border-radius:999px;background:var(--track);color:var(--ink2);font:700 13px var(--f-body);white-space:nowrap}
@@ -432,7 +463,7 @@ a{color:inherit}
 /* thanh cố định */
 .tabbar,.dock{position:fixed;left:50%;right:auto;transform:translateX(-50%);width:min(470px,100%);z-index:30}
 .tabbar .on{background:var(--sky);color:var(--primary)}
-body[data-view=detail] .tabbar{display:none}
+body[data-view=detail] .tabbar{display:none}#navMenu{display:none}
 .dock{display:none}body[data-view=detail] .dock{display:flex}
 .mcart{position:fixed;left:50%;right:auto;transform:translateX(-50%);width:min(446px,calc(100% - 24px));bottom:84px;z-index:31}
 #toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,8px);background:var(--ink);color:#fff;border-radius:18px;padding:10px 18px;max-width:min(360px,calc(100% - 32px));text-align:center;font:700 13px/1.4 var(--f-body);z-index:80;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;box-shadow:0 8px 28px rgba(30,60,80,.2)}
@@ -705,6 +736,200 @@ body{padding-bottom:0}
 .payline>button::after{content:"";position:absolute;inset:-5px}
 .payline>button svg{display:block;width:16px;height:16px}
 #checkoutQrBlock .payinfo .payinfo-hint{width:auto;min-width:0;border-top:0;padding:10px 2px 0;margin:0}
+/* ===== DESKTOP (html.lay-desk): chỉ thêm, điện thoại giữ nguyên ===== */
+/* mục lọc (Tất cả/Có sẵn/Pre-order/Mới về + nhóm loại) cùng cỡ chữ với tên nhóm trong danh mục (điện thoại hẹp <480px giữ 12px để không tràn) */
+@media (min-width:480px){#P1 .pan .f1 button,#P1 .pan .fk button,#P1 .pan .f1 button em,#P1 .pan .fk button em{font-size:13px!important}}
+html.lay-desk #P1 .pan .f1 button,html.lay-desk #P1 .pan .fk button,html.lay-desk #P1 .pan .f1 button em,html.lay-desk #P1 .pan .fk button em{font-size:14px!important}
+html.lay-desk{--dw:1200px;--nav:76px;--gut:max(32px,calc((100% - var(--dw))/2))}
+html.lay-desk,html.lay-desk body{background:#fff}
+html.lay-desk #P1.app{max-width:none;width:100%;box-shadow:none;background:#fff;padding-top:var(--nav)}
+html.lay-desk #P1 .view{padding:28px var(--gut) 72px}
+html.lay-desk #P1 .view>.in{max-width:none}
+/* thanh điều hướng trên cùng */
+html.lay-desk body .tabbar,html.lay-desk body[data-view=detail] .tabbar{display:flex!important;position:fixed;top:0;bottom:auto;left:0;right:0;transform:none;width:100%;height:var(--nav);align-items:flex-end;justify-content:flex-start!important;gap:2px;padding:0 var(--gut)!important;background:#fff;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;z-index:40}
+html.lay-desk body .tabbar::before{content:"";position:absolute;left:var(--gut);top:10px;width:40px;height:40px;border-radius:50%;background:#EEF2F4 url(logoDiah.jpg) center/cover no-repeat;box-shadow:0 0 0 1px #E3EAEE}
+html.lay-desk body .tabbar::after{content:"˚.⋆ ⋆.˚";position:absolute;left:calc(var(--gut) - 8px);top:54px;width:56px;text-align:center;font:600 14px/1 var(--f-body);letter-spacing:.08em;white-space:nowrap;color:#8A9BA5;pointer-events:none}
+html.lay-desk body .tabbar #navHome,html.lay-desk body .tabbar #navProducts,html.lay-desk body .tabbar #navOrders{display:none!important;position:absolute;left:var(--gut);width:200px!important;height:44px;margin:0;padding:0 16px!important;flex-direction:row;justify-content:flex-start;gap:12px;font:700 14px var(--f-body)!important;border-radius:0;background:#fff;border:1px solid #E3EAEE;border-bottom:0;z-index:42}
+html.lay-desk body.menu-open .tabbar #navHome,html.lay-desk body.menu-open .tabbar #navProducts,html.lay-desk body.menu-open .tabbar #navOrders{display:flex!important}
+html.lay-desk body .tabbar #navHome{top:58px;border-radius:14px 14px 0 0}
+html.lay-desk body .tabbar #navProducts{top:102px}
+html.lay-desk body .tabbar #navOrders{top:146px;border-radius:0 0 14px 14px;border-bottom:1px solid #E3EAEE;box-shadow:0 12px 24px -12px rgba(38,50,56,.18)}
+html.lay-desk body .tabbar button svg{width:18px;height:18px}
+@media (hover:hover){html.lay-desk body .tabbar #navHome:hover,html.lay-desk body .tabbar #navProducts:hover,html.lay-desk body .tabbar #navOrders:hover{background:#F1F5F7;color:var(--ink)}}
+html.lay-desk body .tabbar #navHome.on,html.lay-desk body .tabbar #navProducts.on,html.lay-desk body .tabbar #navOrders.on{background:#EAF1F4;color:var(--ink)}
+html.lay-desk body .tabbar .on::after{display:none}
+html.lay-desk #navMenu{display:none!important;position:fixed;left:var(--gut);top:7px;width:38px;height:38px;border-radius:12px;background:#F1F5F7;color:var(--ink);align-items:center;justify-content:center;z-index:43}
+@media (hover:hover){html.lay-desk #navMenu:hover{background:#E6EDF1}}
+html.lay-desk #navMenu svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+html.lay-desk body .tabbar button [data-b]{position:absolute;top:calc(50% - 9px);left:16px;width:18px;height:18px;margin:0;font-size:10px}
+html.lay-desk body .tabbar #navCart{position:absolute;right:var(--gut);top:11px;width:38px!important;height:38px;min-width:0!important;padding:0!important;font-size:0!important;justify-content:center;border-radius:12px;background:#F1F5F7;color:var(--ink)}
+@media (hover:hover){html.lay-desk body .tabbar #navCart:hover{background:#E6EDF1;color:var(--ink)}}
+html.lay-desk body .tabbar #navCart svg{width:19px;height:19px}
+html.lay-desk body .tabbar #navCart.on{background:var(--sky)}
+html.lay-desk body .tabbar #navCart.on::after{display:none}
+html.lay-desk body .tabbar #navCart [data-b]{top:0;left:auto;right:0;width:0;height:0}
+/* trang chủ */
+html.lay-desk #P1 #homeView .top{position:fixed!important;top:11px;right:calc(var(--gut) + 46px);left:auto;margin:0;padding:0;z-index:41;width:auto}
+html.lay-desk #P1 #homeView .top-orn,html.lay-desk #P1 #homeView .top .tr button:not(#refreshBtn){display:none!important}
+html.lay-desk #P1 .hero-sub span+span{margin-left:.3em}
+html.lay-desk #P1 .hero{padding:6px 0 0;max-width:720px}
+html.lay-desk body:is(:not([data-view]),[data-view=home]) #P1.app{padding-top:calc(var(--nav) - 14px)}
+html.lay-desk #P1 .hero-t{font-size:clamp(34px,3.6vw,48px);line-height:1.15}
+html.lay-desk #P1 .hero-sub{font-size:15px;margin-top:14px}
+html.lay-desk #P1 .hero-sub span{display:inline}
+html.lay-desk #P1 .amore.l{margin:14px 0 22px!important;font-size:14px}
+html.lay-desk #P1 #aboutMore .cv2{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;overflow:visible}
+html.lay-desk #P1 #aboutMore .cv2 img{width:100%;height:auto;border-radius:20px}
+html.lay-desk #P1 #offers{grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:16px;margin:6px 0 8px}
+html.lay-desk #P1 #offers>.cl,html.lay-desk #P1 #offers>.cl+.cl,html.lay-desk #P1 #offers>.cl+.cl.l{margin:0}
+html.lay-desk #P1 #offers .ofr{padding:16px 20px;border-radius:22px;height:100%}
+html.lay-desk #P1 .ofr p b,html.lay-desk #P1 .ofr-body>b{font-size:16px}
+html.lay-desk #P1 .in>.cr{margin:30px 0 14px!important}
+html.lay-desk #P1 .cat-l{font-size:26px}
+/* danh mục + lưới sản phẩm */
+html.lay-desk #P1 .rp{grid-template-columns:200px minmax(0,1fr)!important;margin:0!important;border-radius:28px;overflow:clip}
+html.lay-desk #P1 .rl{border-radius:0}
+html.lay-desk #P1 .rl>div{top:calc(var(--nav) + 8px)}
+html.lay-desk #P1 .rl button{min-height:52px;font-size:14px;padding:0 12px 0 20px}
+@media (hover:hover){html.lay-desk #P1 .rl button:hover:not(.sel){background:rgba(255,255,255,.6)}}
+html.lay-desk #P1 .pan,html.lay-desk #P1 .sq .pan,html.lay-desk #P1 .rp .pan{border-radius:0!important;padding:20px 24px 12px!important;min-height:420px}
+html.lay-desk #P1 .pan{display:flex!important;flex-wrap:wrap;align-items:center;gap:10px 20px}
+html.lay-desk #P1 .pan>.f1{width:auto;max-width:none;margin:0!important;display:flex;gap:8px}
+html.lay-desk #P1 .pan>.f1 button{padding:0 14px!important}
+html.lay-desk #P1 .pan>.fk{margin:0 0 0 auto!important;padding:0!important;width:auto}
+html.lay-desk #P1 .pan>.pgrid,html.lay-desk #P1 .pan>.rw,html.lay-desk #P1 .pan>.empty2{flex:0 0 100%;width:100%}
+html.lay-desk #P1 .pgrid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;margin-bottom:16px}
+html.lay-desk #P1 .pcg{padding:8px 8px 12px;border-radius:20px;transition:transform .15s ease-out,box-shadow .15s}
+@media (hover:hover){html.lay-desk #P1 .pcg:hover{transform:translateY(-3px);box-shadow:0 10px 28px rgba(30,60,80,.14)}}
+html.lay-desk #P1 .pcg h3{font-size:15px;min-height:40px}
+html.lay-desk #P1 .pcg .price{font-size:15px}
+html.lay-desk #P1 .pan .rw[class*="r-"]{transition:transform .15s,box-shadow .15s}
+@media (hover:hover){html.lay-desk #P1 .pan .rw[class*="r-"]:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(30,60,80,.12)}}
+/* chân trang */
+html.lay-desk #P1 .foot{margin:56px 0 -32px;padding:32px 36px;border-radius:28px;display:grid;grid-template-columns:1.1fr 1.4fr 1fr;grid-template-areas:"brand sup soc" "brand sup soc" "copy copy copy";column-gap:40px;align-items:start}
+html.lay-desk #P1 .foot .fbrand{grid-area:brand}
+html.lay-desk #P1 .foot .fg{grid-area:sup}
+html.lay-desk #P1 .foot .fsoc{grid-area:soc;display:flex;flex-direction:column;gap:10px;max-width:280px}
+html.lay-desk #P1 .foot .eyebrow{display:none}
+html.lay-desk #P1 .foot .fcopy{grid-area:copy;margin-top:28px;padding-top:16px;border-top:1px solid #DDE6EB}
+/* chi tiết sản phẩm: ảnh trái (dính), thông tin phải */
+html.lay-desk #P1 #detailView>.in{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);column-gap:56px;grid-template-rows:auto auto 1fr;align-items:start;max-width:var(--dw);margin:0 auto}
+html.lay-desk #P1 #detailView>.in>.hd{grid-column:1/-1;margin-bottom:20px}
+html.lay-desk #P1 #detailView .dt-l,html.lay-desk #P1 #detailView .dt-l2,html.lay-desk #P1 #detailView .dt-r{display:block;min-width:0}
+html.lay-desk #P1 #detailView .dt-l{grid-column:1;grid-row:2}
+html.lay-desk #P1 #detailView .dt-l2{grid-column:1;grid-row:3;margin-top:4px}
+html.lay-desk #P1 #detailView .dt-r{grid-column:2;grid-row:2/span 2}
+html.lay-desk #P1 #detailView .dt-r>.eyebrow:first-child{margin-top:0!important}
+html.lay-desk #P1 #detailView #detailPromoBanner:empty{display:none}
+html.lay-desk #P1 #detailView .dgv{border-radius:28px}
+html.lay-desk #P1 #detailView .name{font-size:32px}
+html.lay-desk #P1 #detailView .accl{margin-top:28px}
+html.lay-desk body .dock{position:fixed;left:0;right:0;bottom:0;transform:none;width:100%;padding:14px var(--gut) 18px;justify-content:flex-end;box-shadow:0 -6px 24px rgba(30,60,80,.08)}
+html.lay-desk body .dock .cta{width:min(480px,100%);max-width:480px}
+html.lay-desk #P1 #detailView{padding-bottom:120px}
+html.lay-desk body .mcart{width:min(480px,calc(100% - 64px));left:auto;right:var(--gut);transform:none;bottom:96px}
+/* tiêu đề trang: giỏ nằm sẵn trên đầu trang nên bỏ nút giỏ lặp; Giỏ hàng/Đơn hàng là tab nên bỏ nút quay lại */
+html.lay-desk #P1 .hd button[onclick*="showView('cart')"]:not(.round){display:none!important}
+/* chỉ trang chủ: logo trái, 3 tab (icon + tên + gạch chân) cùng hàng bên phải, trước refresh + giỏ */
+html.lay-desk body:is(:not([data-view]),[data-view=home],[data-view=cart],[data-view=orders]) #navMenu{display:none}
+html.lay-desk body:is(:not([data-view]),[data-view=home],[data-view=cart],[data-view=orders]) .tabbar{justify-content:flex-end!important;align-items:flex-start;padding:0 calc(var(--gut) + 96px) 0 var(--gut)!important;gap:4px}
+html.lay-desk body:is(:not([data-view]),[data-view=home],[data-view=cart],[data-view=orders]) .tabbar::before{left:var(--gut)}
+html.lay-desk body:is(:not([data-view]),[data-view=home],[data-view=cart],[data-view=orders]) .tabbar::after{left:calc(var(--gut) - 8px)}
+html.lay-desk body:is(:not([data-view]),[data-view=home],[data-view=cart],[data-view=orders]) .tabbar #navHome,html.lay-desk body:is(:not([data-view]),[data-view=home],[data-view=cart],[data-view=orders]) .tabbar #navProducts,html.lay-desk body:is(:not([data-view]),[data-view=home],[data-view=cart],[data-view=orders]) .tabbar #navOrders{display:flex!important;position:relative;left:auto;top:auto;width:auto!important;height:34px;margin:13px 0 0;padding:0 16px!important;gap:8px;border:0;border-radius:0;background:none;box-shadow:none;color:var(--ink2)}
+@media (hover:hover){html.lay-desk body:is(:not([data-view]),[data-view=home],[data-view=cart],[data-view=orders]) .tabbar #navHome:hover,html.lay-desk body:is(:not([data-view]),[data-view=home],[data-view=cart],[data-view=orders]) .tabbar #navProducts:hover,html.lay-desk body:is(:not([data-view]),[data-view=home],[data-view=cart],[data-view=orders]) .tabbar #navOrders:hover{background:none;color:var(--primary)}}
+html.lay-desk body:is(:not([data-view]),[data-view=home],[data-view=cart],[data-view=orders]) .tabbar #navHome.on,html.lay-desk body:is(:not([data-view]),[data-view=home],[data-view=cart],[data-view=orders]) .tabbar #navProducts.on,html.lay-desk body:is(:not([data-view]),[data-view=home],[data-view=cart],[data-view=orders]) .tabbar #navOrders.on{background:none;color:var(--ink)}
+html.lay-desk body:is(:not([data-view]),[data-view=home],[data-view=cart],[data-view=orders]) .tabbar #navHome.on::after,html.lay-desk body:is(:not([data-view]),[data-view=home],[data-view=cart],[data-view=orders]) .tabbar #navProducts.on::after,html.lay-desk body:is(:not([data-view]),[data-view=home],[data-view=cart],[data-view=orders]) .tabbar #navOrders.on::after{display:block;content:"";position:absolute;left:16px;right:16px;bottom:0;height:3px;border-radius:3px;background:var(--primary)}
+/* trang con: header thấp 52px, hàng chữ cách đều trên/dưới; Giỏ hàng + Tra cứu giữ header như trang chủ, chỉ còn mũi tên quay lại ở chỗ logo */
+html.lay-desk #P1 :is(#cartView,#ordersView) .hd h1{display:none!important}
+html.lay-desk #P1 :is(#cartView,#ordersView) .hd{right:auto!important;width:38px}
+/* trang con: hàng tiêu đề (quay lại + tên trang + nút phải) lên thẳng header như phone, ẩn logo */
+html.lay-desk body:is([data-view=detail],[data-view=cart],[data-view=orders],[data-view=checkout]) .tabbar::before,html.lay-desk body:is([data-view=detail],[data-view=cart],[data-view=orders],[data-view=checkout]) .tabbar::after{display:none}
+html.lay-desk #P1 :is(#detailView,#cartView,#ordersView,#checkoutView) .hd{position:fixed!important;top:11px;left:calc(var(--gut) + 1px);right:calc(var(--gut) + 46px);height:38px;margin:0!important;padding:0!important;display:flex;align-items:center;gap:12px;background:none!important;transform:none!important;animation:none!important;z-index:41;box-shadow:none}
+html.lay-desk #P1 :is(#detailView,#cartView,#ordersView,#checkoutView) .hd .round{width:38px;height:38px;flex:none}
+html.lay-desk #P1 :is(#detailView,#cartView,#ordersView,#checkoutView) .hd h1{margin:0!important}
+html.lay-desk #P1 :is(#detailView,#cartView,#ordersView,#checkoutView) .hd .tr{margin-left:auto}
+/* tỉ lệ: chữ/icon lớn hơn cho khỏi lọt thỏm trong khung */
+html.lay-desk body:is(:not([data-view]),[data-view=home],[data-view=cart],[data-view=orders]) .tabbar #navHome,html.lay-desk body:is(:not([data-view]),[data-view=home],[data-view=cart],[data-view=orders]) .tabbar #navProducts,html.lay-desk body:is(:not([data-view]),[data-view=home],[data-view=cart],[data-view=orders]) .tabbar #navOrders{font:700 15px var(--f-body)!important;gap:9px}
+html.lay-desk body:is(:not([data-view]),[data-view=home],[data-view=cart],[data-view=orders]) .tabbar #navHome svg,html.lay-desk body:is(:not([data-view]),[data-view=home],[data-view=cart],[data-view=orders]) .tabbar #navProducts svg,html.lay-desk body:is(:not([data-view]),[data-view=home],[data-view=cart],[data-view=orders]) .tabbar #navOrders svg{width:21px;height:21px}
+html.lay-desk body:is([data-view=detail],[data-view=cart],[data-view=orders],[data-view=checkout]) #P1.app{padding-top:calc(var(--nav) - 20px)}
+html.lay-desk #P1 :is(#detailView,#cartView,#ordersView,#checkoutView) .hd{top:11px!important}
+html.lay-desk body:is([data-view=cart],[data-view=orders]) .tabbar #navHome,html.lay-desk body:is([data-view=cart],[data-view=orders]) .tabbar #navProducts,html.lay-desk body:is([data-view=cart],[data-view=orders]) .tabbar #navOrders{margin-top:13px!important}
+html.lay-desk #P1 :is(#detailView,#checkoutView) .hd h1{font-size:19px!important;font-weight:700!important;letter-spacing:-.005em}
+/* icon phải header: giỏ, refresh, copy link cùng cỡ 38px, cùng kiểu */
+html.lay-desk #P1 #refreshBtn,html.lay-desk #P1 #detailView .hd .tl2{width:38px!important;height:38px!important;min-width:0!important;padding:0!important;border-radius:12px!important;background:#F1F5F7!important;color:var(--ink)!important;display:flex;align-items:center;justify-content:center}
+html.lay-desk #P1 #refreshBtn svg,html.lay-desk #P1 #detailView .hd .tl2 svg,html.lay-desk body .tabbar #navCart svg{width:19px!important;height:19px!important}
+/* giỏ hàng: danh sách trái, tóm tắt phải */
+html.lay-desk #P1 #cartView>.in{display:grid;grid-template-columns:minmax(0,1fr) 380px;column-gap:32px;align-items:start;max-width:var(--dw);margin:0 auto}
+html.lay-desk #P1 #cartView>.in>.hd,html.lay-desk #P1 #cartView>.in>#shippingNote,html.lay-desk #P1 #cartView>.in>#cartEmpty{grid-column:1/-1}
+html.lay-desk #P1 #cartView>.in>#cartItems,html.lay-desk #P1 #cartView>.in>#comboOffer{grid-column:1}
+html.lay-desk #P1 #cartView>.in>#cartSummary{grid-column:2;grid-row:1/span 3;position:sticky;top:calc(var(--nav) + 20px)}
+html.lay-desk #P1 #cartView .sm2{margin-top:0}
+html.lay-desk #P1 #cartView .ci{padding:14px;border-radius:22px}
+/* đơn hàng: cột giữa */
+html.lay-desk #P1 #confirmView>.in{max-width:760px;margin:0 auto}
+html.lay-desk #P1 #ordersView>.in{max-width:var(--dw);margin:0 auto}
+html.lay-desk #P1 #ordersView .lkc{padding:20px}
+/* thanh toán: 2 cột */
+html.lay-desk #P1 #checkoutView>.in{max-width:var(--dw);margin:0 auto}
+html.lay-desk #P1 #checkoutForm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px;align-items:start}
+html.lay-desk #P1 #checkoutForm>#formError{grid-column:1/-1}
+html.lay-desk #P1 #checkoutForm .ck-l,html.lay-desk #P1 #checkoutForm .ck-r{display:block;min-width:0}
+html.lay-desk #P1 #checkoutForm .ck-r{position:sticky;top:calc(var(--nav) + 20px)}
+/* tương tác */
+html.lay-desk #P1 .cta:not(:disabled){transition:background .15s,transform .1s}
+@media (min-width:1280px){html.lay-desk #P1 .pgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* Công tắc giao diện (chỉ hiện từ 600px, không hiện trên điện thoại) */
+.layt{display:none}
+html.lay-sw .layt{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:12px;font:600 13px var(--f-body);color:#5F7480}
+.layt span{margin-right:4px}
+.layt button{min-height:44px;padding:0 14px;border:0;border-radius:999px;background:none;color:inherit;font:700 13px var(--f-body);cursor:pointer}
+.layt button[aria-pressed=true]{background:#DCE8EE;color:#1E2F38}
+html.lay-desk #P1 .foot{grid-template-areas:"brand sup soc" "copy copy copy" "lay lay lay"}
+html.lay-desk #P1 .foot .layt{grid-area:lay}
+html.lay-desk #categorySection{scroll-margin-top:calc(var(--nav) + 12px)}
+/* iPad giữ giao diện điện thoại: khung rộng 640px, căn giữa */
+@media (min-width:600px) and (max-width:899px),(min-width:900px) and (pointer:coarse){
+html.lay-phone.lay-sw .app{max-width:640px}
+html.lay-phone.lay-sw .tabbar,html.lay-phone.lay-sw .dock,html.lay-phone.lay-sw .modal-card{width:min(640px,100%)}
+html.lay-phone.lay-sw .mcart{width:min(616px,calc(100% - 24px))}
+}
+/* Ép Máy tính trên iPad dọc (<900px): gập các cặp 2 cột, thu cột danh mục */
+@media (max-width:899px){
+html.lay-desk #P1 .rp{grid-template-columns:150px minmax(0,1fr)!important}
+html.lay-desk #P1 .rl button{padding:0 8px 0 14px;font-size:13px}
+html.lay-desk #P1 .pan,html.lay-desk #P1 .sq .pan,html.lay-desk #P1 .rp .pan{padding:16px 16px 8px!important}
+html.lay-desk #P1 .pgrid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+html.lay-desk #P1 #detailView>.in,html.lay-desk #P1 #cartView>.in,html.lay-desk #P1 #checkoutForm{display:block}
+html.lay-desk #P1 #detailView>.in,html.lay-desk #P1 #cartView>.in,html.lay-desk #P1 #checkoutView>.in{max-width:640px}
+html.lay-desk #P1 #cartView>.in>#cartSummary,html.lay-desk #P1 #checkoutForm .ck-r{position:static}
+html.lay-desk #P1 #cartView .sm2{margin-top:12px}
+html.lay-desk #P1 .foot{grid-template-columns:1fr 1fr;grid-template-areas:"brand soc" "sup sup" "copy copy" "lay lay";padding:28px 24px;gap:20px 24px}
+html.lay-desk #P1 .foot .fsoc{max-width:none}
+html.lay-desk #P1 .foot .fcopy{margin-top:0}
+}
+/* Thẻ bọc chi tiết sản phẩm: giữ hiệu ứng hiện dần của .in>* trên điện thoại (desktop thì chính thẻ bọc chạy hiệu ứng) */
+html:not(.lay-desk) .dt-l>*,html:not(.lay-desk) .dt-r>*,html:not(.lay-desk) .dt-l2>*{animation:up .24s var(--ease) both;animation-delay:calc(var(--i,0)*40ms)}
+html:not(.lay-desk) .still .dt-l>*,html:not(.lay-desk) .still .dt-r>*,html:not(.lay-desk) .still .dt-l2>*{animation:none}
+/* Màn cảm ứng từ 600px (iPad): vùng bấm tối thiểu 44px, nút nhìn vẫn như cũ */
+@media (pointer:coarse){
+html.lay-sw .hd .round::after,html.lay-sw .hd .cb::after,html.lay-sw .hd .cbs::after,html.lay-sw .top .cbs::after,html.lay-sw .epill::after,html.lay-sw #orderTabs button::after{content:"";position:absolute;inset:-5px}
+html.lay-sw #orderTabs button::after{inset:-7px 0}
+html.lay-sw .modal-close::after{content:"";position:absolute;inset:-3px}
+html.lay-sw .epill{position:relative}
+html.lay-sw .hd .tr,html.lay-sw .top .tr{gap:10px}
+html.lay-sw .nav-arrow::after{content:"";position:absolute;inset:-4px}
+html.lay-sw .ddots .dot{position:relative}
+html.lay-sw .ddots .dot::after{content:"";position:absolute;inset:-19px -3px}
+html.lay-sw .ci .stepper button::after{inset:-7px}
+html.lay-sw #P1 .amore.l::before{top:-13px;bottom:-13px}
+html.lay-sw #P1 .pan>.f1>button{height:44px!important;min-width:44px!important}
+html.lay-sw #P1 .pan>.fk .view-tg::after{inset:-8px}
+html.lay-sw #P1 .pan>.fk{gap:8px!important}
+html.lay-desk #P1 #refreshBtn::after,html.lay-desk #P1 #detailView .hd .tl2::after{inset:-3px}
+html.lay-desk body .tabbar button::before{content:"";position:absolute;inset:-5px 0}
+html.lay-desk body .tabbar #navCart::before{inset:-3px}
+}
+@media (max-width:899px){html.lay-desk #P1 .pan>.f1 button{padding:0 8px!important}}
 </style>
 </head>
 <body>
@@ -742,32 +967,39 @@ body{padding-bottom:0}
    <a class="press" href="https://shopee.vn/diah.wts" target="_blank" rel="noopener noreferrer"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>Shopee</a>
   </div>
   <div class="fcopy">© 2026 Diah.wts</div>
+  <div class="layt" role="group" aria-label="Giao diện"><span>Giao diện:</span><button type="button" data-lay="phone" aria-pressed="false">Điện thoại</button><button type="button" data-lay="desk" aria-pressed="false">Máy tính</button></div>
  </footer>
 </section>
 
 <!-- ============ DETAIL ============ -->
 <section id="detailView" class="view" aria-label="Chi tiết sản phẩm">
  <div class="in">
-  <div class="hd"><button type="button" class="round press" onclick="showView('home')" aria-label="Quay lại"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><h1>Chi tiết sản phẩm</h1><div class="tr">
+  <div class="hd"><button type="button" class="round press" onclick="showView('home','keep')" aria-label="Quay lại"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><h1>Chi tiết sản phẩm</h1><div class="tr">
    <button type="button" class="cbs tl2 press" onclick="copyProductLink()" aria-label="Copy link sản phẩm"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></button>
    <button type="button" class="cb press" onclick="showView('cart')" aria-label="Giỏ hàng"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span data-b></span></button>
   </div></div>
+  <div class="dt-l">
   <div id="detailGallery" class="dg" aria-label="Ảnh sản phẩm">
    <div class="dgv"><div id="detailSlides" class="slides"></div></div>
    <button type="button" class="nav-arrow prev" onclick="moveDetailSlide(-1)" aria-label="Ảnh sản phẩm trước"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
    <button type="button" class="nav-arrow next" onclick="moveDetailSlide(1)" aria-label="Ảnh sản phẩm tiếp theo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
    <div id="detailDots" class="ddots"></div>
   </div>
+  </div>
+  <div class="dt-r">
   <div class="eyebrow" id="detailTag" style="margin:14px 0 0"></div>
   <div class="name" id="detailTitle" style="margin:3px 0 0"></div>
   <div class="grp" id="detailMeta" style="margin:16px 0 0;padding-bottom:12px;font-size:10.5px;letter-spacing:.05em;gap:6px;border-bottom:1px solid rgba(30,47,56,.10)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="17" r="1.6"/><circle cx="17" cy="17" r="1.6"/></svg><span id="shippingStatus"></span></div>
   <div id="variantChips" role="group" aria-label="Chọn phân loại và số lượng" style="margin-top:18px"></div>
+  </div>
+  <div class="dt-l2">
   <div id="detailPromoBanner" aria-live="polite"></div>
   <p id="detailProductNote" class="hint"></p>
   <div class="accl" style="margin-top:24px">
    <div class="acc"><button type="button" onclick="toggleAccordion(this)">Mô tả<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div><div class="ac"><p id="detailDescription">Sản phẩm K-Pop chính hãng</p></div></div></div>
    <div class="acc"><button type="button" onclick="toggleAccordion(this)">Thông tin chi tiết<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div><div class="ac" id="detailInformation"></div></div></div>
    <div class="acc"><button type="button" onclick="toggleAccordion(this)">Giao hàng &amp; Đổi trả<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div><div class="ac" id="detailShipping"><h4>Giao hàng</h4><div class="mc"><b>Ship SPX nhận hàng sau 1-4 ngày</b>Phí ship: ~14.000–19.000đ cho đơn 1kg (+5.000đ/kg tiếp theo, đơn trên 3.000.000đ SPX phụ thu 25.000đ hàng giá trị cao).</div><div class="mc"><b>Ship Be/Grab nội thành Hà Nội nhận hàng ngay</b>Phí ship: ~25.000đ bán kính 5km, nhắn Facebook nếu cần shop tra ship trước, hoặc bạn đẹp có thể tự book ship.</div><div class="mc"><b>Giao dịch trực tiếp gần Keangnam, Landmark 72 Hà Nội</b>Thường từ 2~4h chiều các ngày, nhắn Facebook để hẹn trước.</div><p>Nếu đơn hoàn trả vì điền sai thông tin hoặc không nghe máy, bạn đẹp sẽ cần thanh toán phí hoàn hàng.</p><p>Trong trường hợp mất hàng, shop sẽ hỗ trợ khiếu nại và bồi thường theo chính sách của đơn vị vận chuyển.</p><h4>Đổi trả</h4><p>Vỏ hộp/album có thể có hằn góc hoặc bìa nhỏ sẵn do vận chuyển quốc tế, điều này là bình thường.</p><p>Với defect card hoặc item bên trong album nguyên seal, shop không thể hỗ trợ đổi trả hay hoàn tiền vì đây là defect sản xuất, mong bạn đẹp thông cảm.</p><p>Xem thêm <a href="van-chuyen-doi-tra.html">Giao hàng &amp; Đổi trả</a>.</p></div></div></div>
+  </div>
   </div>
  </div>
  <div class="mcart" id="detailAdded" hidden><div class="minibar"><span id="detailAddedText">Đã thêm vào giỏ</span><button type="button" onclick="showView('cart')">Xem giỏ</button></div></div>
@@ -788,15 +1020,15 @@ body{padding-bottom:0}
   <div id="cartSummary" style="display:none">
    <div class="sm2"><div><span>Tạm tính</span><span id="subtotalAmount"></span></div><div id="comboRow"><span class="gf"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="9" width="16" height="11" rx="2"/><path d="M12 9v11M4 13h16M12 9c-3 0-4-4-1.5-4S12 9 12 9zm0 0c3 0 4-4 1.5-4S12 9 12 9z"/></svg>Giảm combo</span><span id="comboDiscountAmount">0 ₫</span></div><div class="t"><span>Tổng cộng</span><span id="totalAmount"></span></div>
     <button type="button" class="cta press" onclick="showView('checkout')">Thanh toán</button></div>
-  </div>
   <p class="hint" id="shippingNote" style="text-align:center;margin-top:8px">Phí ship sẽ tính sau khi shop lên đơn, thanh toán sau cho shipper.</p>
+  </div>
  </div>
 </section>
 
 <!-- ============ ORDERS ============ -->
-<section id="ordersView" class="view" aria-label="Đơn hàng">
+<section id="ordersView" class="view" aria-label="Tra cứu">
  <div class="in">
-  <div class="hd"><button type="button" class="round press" onclick="showView('home')" aria-label="Quay lại"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><h1>Đơn hàng</h1><button type="button" class="cb press" onclick="showView('cart')" aria-label="Giỏ hàng"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span data-b></span></button></div>
+  <div class="hd"><button type="button" class="round press" onclick="showView('home')" aria-label="Quay lại"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><h1>Tra cứu</h1><button type="button" class="cb press" onclick="showView('cart')" aria-label="Giỏ hàng"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span data-b></span></button></div>
   <p class="hint" style="margin:0 4px 12px">Đơn chỉ chia sẻ riêng cho bạn khi nhập đúng số điện thoại. Thông tin đơn hàng chỉ dùng để giao hàng.</p>
   <form id="orderLookupForm" class="lkc" novalidate>
    <div id="orderLookupError" class="error-box" role="alert"></div>
@@ -816,6 +1048,7 @@ body{padding-bottom:0}
   <div class="hd"><button type="button" class="round press" onclick="showView('cart')" aria-label="Quay lại giỏ hàng"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><h1>Thanh toán</h1><span style="width:34px"></span></div>
   <form id="checkoutForm" novalidate>
    <div id="formError" class="error-box" role="alert"></div>
+   <div class="ck-l">
    <div class="f2 w">
     <div class="fg2"><label for="facebookLink">Link Facebook *</label><input id="facebookLink" type="url" placeholder="https://facebook.com/..." required></div>
     <div class="fg2"><label for="facebookName">Tên Facebook *</label><input id="facebookName" type="text" required></div>
@@ -832,6 +1065,8 @@ body{padding-bottom:0}
     <div class="fg2"><label for="addressDetail">Địa chỉ</label><small class="field-hint">Địa chỉ MỚI: sau sáp nhập theo thứ tự Tỉnh / Thành phố - Quận / Huyện - Phường / Xã - Địa chỉ chi tiết</small><input id="addressDetail" type="text" type="text"></div>
     <div class="fg2"><label for="note">Ghi chú giao hàng</label><textarea id="note"></textarea></div>
    </div>
+   </div>
+   <div class="ck-r">
    <div id="paymentOptionCard" class="f2 w">
     <div id="paymentOptions"></div>
     <button type="button" class="qr-show" id="qrShowBtn" onclick="showCheckoutQr()">Hiển thị QR thanh toán</button>
@@ -848,6 +1083,7 @@ body{padding-bottom:0}
    <p class="hint up" style="margin:0 4px 8px">Đơn hàng của bạn sẽ được lưu vào Google Sheet để xử lý. Thông tin của bạn chỉ dùng để giao hàng.</p>
    <label class="chk2 policy-consent" for="policyConsent"><input id="policyConsent" type="checkbox" required><span>Tôi đã đọc và đồng ý với <a href="bao-mat.html" target="_blank" rel="noopener noreferrer">Chính sách Bảo mật</a> và <a href="van-chuyen-doi-tra.html" target="_blank" rel="noopener noreferrer">Giao hàng &amp; Đổi trả</a>.</span></label>
    <button id="placeOrderBtn" class="cta press" type="submit" style="width:100%;margin:6px 0 4px">Xác nhận đơn hàng</button>
+   </div>
   </form>
  </div>
 </section>
@@ -868,11 +1104,12 @@ body{padding-bottom:0}
 </section>
 </main>
 
+<button id="navMenu" type="button" aria-label="Mở menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <nav class="tabbar" aria-label="Điều hướng">
  <button id="navHome" class="on" type="button" onclick="showView('home')"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9H4z"/></svg>Trang chủ</button>
  <button id="navProducts" type="button" onclick="goToCategories()"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>Sản phẩm</button>
  <button id="navCart" type="button" onclick="showView('cart')"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>Giỏ hàng<span data-b></span></button>
- <button id="navOrders" type="button" onclick="showView('orders')"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 7v10l8 4 8-4V7z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg>Đơn hàng</button>
+ <button id="navOrders" type="button" onclick="showView('orders')"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 7v10l8 4 8-4V7z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg>Tra cứu</button>
 </nav>
 </div>
 
@@ -1813,7 +2050,9 @@ body{padding-bottom:0}
     }
     let detailQtys={};
     function detailVariantList(){return selectedVariant?products.filter(p=>p.group===selectedVariant.group && p.album===selectedVariant.album):[]}
+    let homeReturnY=null;
     function openProduct(product){
+      {const cv=document.body.dataset.view;homeReturnY=(!cv||cv==="home")?window.scrollY:null}
       selectedProduct=product; const variants=products.filter(p=>p.group===product.group && p.album===product.album);
       selectedVariant=variants.find(p=>p.id===product.id && p.stock>0) || variants.find(p=>p.stock>0) || variants[0];detailQty=1;detailChosen=false;
       detailQtys={};
@@ -2200,7 +2439,7 @@ body{padding-bottom:0}
         ensureStockPrefetch();
       }
       if(view==="home" && /(sp|tra)=/.test(location.search)) history.replaceState(null,"",location.pathname);
-      if(view==="home" && (selectedCatalogFilter!=="all" || selectedKindFilter)){
+      if(view==="home" && kind!=="keep" && (selectedCatalogFilter!=="all" || selectedKindFilter)){
         selectedCatalogFilter="all";selectedKindFilter="";
         renderCategories();
         renderProducts();
@@ -2213,7 +2452,8 @@ body{padding-bottom:0}
       targetView.classList.add("active");
       document.querySelectorAll(".tabbar button").forEach(b=>b.classList.remove("on"));
       document.getElementById(view==="cart"||view==="checkout"?"navCart":view==="orders"?"navOrders":"navHome").classList.add("on");
-      if(view==="cart")updateCartUI();window.scrollTo({top:0,behavior:"smooth"});
+      if(view==="cart")updateCartUI();
+      if(view==="home" && kind==="keep" && homeReturnY!==null){window.scrollTo(0,homeReturnY)}else{window.scrollTo({top:0,behavior:"smooth"})}
     }
     function goToCategories(){
       showView("home");
@@ -2613,5 +2853,11 @@ body{padding-bottom:0}
       setInterval(()=>loadProducts(false),300000);
     }
     initApp();
+</script>
+<script>
+(function(){var m=document.getElementById("navMenu");if(!m)return;function close(){document.body.classList.remove("menu-open");m.setAttribute("aria-expanded","false")}
+m.addEventListener("click",function(e){e.stopPropagation();var o=document.body.classList.toggle("menu-open");m.setAttribute("aria-expanded",o?"true":"false")});
+document.addEventListener("click",function(e){if(!e.target.closest("#navMenu"))close()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")close()})})();
 </script>
 </body></html>
